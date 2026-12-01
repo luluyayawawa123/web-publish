@@ -257,6 +257,24 @@ hr.retro {
   text-decoration: underline;
 }
 
+.game-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+}
+
+.game-links span { font-weight: 700; color: var(--accent); }
+.game-links a { display: inline-flex; align-items: center; min-height: 36px; }
+.game-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@media (max-width: 600px) {
+  .game-links span { flex-basis: 100%; }
+}
+
 /* 现代动效 - 致敬中的细节 */
 .nav-item a {
   position: relative;
@@ -339,6 +357,11 @@ hr.retro {
 </div>
 
 <div class="footer">
+  <nav class="game-links" aria-label="游戏下载">
+    <span>游戏下载：</span>
+    <a href="rhythm-tengoku-windows/">节奏天国 Windows 版</a>
+    <a href="rhythm-tengoku-android/">节奏天国安卓版</a>
+  </nav>
   <p>Powered by <a href="#">GitHub Pages</a> · Designed with ♥ in 2026</p>
 </div>
 
