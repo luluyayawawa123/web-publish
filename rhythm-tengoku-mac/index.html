@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="节奏天国 Mac 原生移植版，面向 Apple Silicon M 系列 Mac，支持中文、键盘和手柄。查看游戏画面与操作说明，公开下载即将开放。">
+<meta property="og:title" content="节奏天国 Mac 版 · 游戏预览">
+<meta property="og:description" content="M 系列 Mac 原生 .app，中文、键盘与手柄、四种画面滤镜。当前测试中，公开下载暂未开放。">
+<meta property="og:image" content="https://luluyayawawa123.github.io/web-publish/rhythm-tengoku-mac/images/title.png">
+<link rel="icon" type="image/png" href="images/icon.png">
+<title>节奏天国 Mac 版 · 游戏预览与下载</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#24292f;font:16px/1.75 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1040px;margin:auto;padding:40px 24px 32px}h1{font-size:clamp(26px,5vw,38px);line-height:1.3;margin:0 0 12px}h2{font-size:21px;margin:32px 0 12px}p{margin:10px 0}.brand{display:flex;gap:20px;align-items:center;margin-bottom:18px}.brand img{width:96px;height:96px;border-radius:22px;flex-shrink:0}.brand h1{margin:0}.muted{color:#656d76;font-size:14px}.download{display:inline-block;font:inherit;font-weight:650;padding:12px 24px;border-radius:8px;border:1px solid #c8cdd3;background:#e4e7eb;color:#58616d;margin:8px 0}.download:disabled{cursor:default}a{color:#0969da}a:focus-visible{outline:3px solid #0969da;outline-offset:4px}.screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}figure{margin:0}figure img{display:block;width:100%;height:auto;border:1px solid #d8dee4;border-radius:6px;background:#090c12}figcaption{font-size:14px;color:#656d76;margin-top:6px}ol{padding-left:24px}code{background:#e9edf1;border-radius:4px;padding:2px 5px;font-family:Consolas,monospace;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;background:white}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #d8dee4}th{background:#eef1f4}.table-wrap{overflow-x:auto}footer{margin-top:32px;padding-top:16px;border-top:1px solid #d8dee4;color:#656d76;font-size:14px}footer nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:10px}@media(max-width:650px){main{padding:28px 16px}.brand{gap:14px}.brand img{width:72px;height:72px;border-radius:17px}.screens{grid-template-columns:1fr;gap:20px}th,td{padding:8px;font-size:14px}}
+</style>
+</head>
+<body><main>
+<div class="brand"><img src="images/icon.png" width="256" height="256" alt="节奏天国标题字标应用图标"><h1>节奏天国 Mac 版</h1></div>
+<p>基于 GBA 版《节奏天国》内容制作的 Mac 原生移植版。以 <strong>.app 应用</strong>运行，支持中文、键盘和手柄，包含原版开场、节奏测试、48 个正式关卡及资料室、工作室等附加内容。</p>
+<button class="download" type="button" disabled aria-describedby="release-status">Mac 版下载 · 暂未开放</button>
+<p id="release-status">当前为 <strong>V0.1 测试阶段</strong>，本页先提供画面预览与操作说明，下载开放后会在这里更新。</p>
+<p class="muted">面向 Apple Silicon M 系列 Mac · ARM64 · 最低系统目标 macOS 11 · 无需 ROM、BIOS 或 Rosetta</p>
+<section aria-labelledby="screens-title"><h2 id="screens-title">Mac 版画面预览</h2>
+<div class="screens">
+<figure><a href="images/title.png"><img src="images/title.png" width="960" height="640" alt="Mac 版标题画面，右上角显示 Mac 原生移植署名"></a><figcaption>标题界面，随音乐节拍跳动</figcaption></figure>
+<figure><a href="images/settings.png"><img src="images/settings.png" width="1200" height="800" alt="Mac 设置界面：窗口显示、画面滤镜、显示语言和自由选关" loading="lazy"></a><figcaption>Mac 设置，左侧可预览画面效果</figcaption></figure>
+<figure><a href="images/gameplay.png"><img src="images/gameplay.png" width="960" height="640" alt="Mac 版空手道教学画面，显示中文说明和空格跳过教学提示" loading="lazy"></a><figcaption>空手道关卡与中文教学提示</figcaption></figure>
+</div>
+<p class="muted">以上均为当前 Mac 版本的程序渲染画面，点击图片可放大。</p>
+</section>
+<section aria-labelledby="settings-title"><h2 id="settings-title">显示与设置</h2>
+<p>进入主菜单第五项可打开 Mac 设置；在标题、主菜单或选关界面，也可使用菜单栏“设置…”或 <strong>Command + ,</strong>。</p>
+<p>支持窗口／桌面全屏、中文／日文、自由选关。画面滤镜与安卓版统一为 <strong>平滑（默认）、液晶点阵、纸纹、原像素</strong>四档，设置会自动保存。</p>
+<p>F11 切换全屏，F12 循环滤镜，F9 切换中文／日文；根据 Mac 键盘设置，可能需要同时按 Fn。</p>
+<p>想直接体验全部关卡，可在设置中开启<strong>自由选关</strong>；此模式不保存正常游戏进度。需要保存成绩时，切回“正常进度”。</p>
+</section>
+<section aria-labelledby="keys-title"><h2 id="keys-title">基本操作</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">操作</th><th scope="col">键盘</th><th scope="col">手柄</th></tr></thead><tbody>
+<tr><td>方向</td><td>W / A / S / D</td><td>十字键或左摇杆</td></tr>
+<tr><td>确认 / A 键动作</td><td>J</td><td>A</td></tr>
+<tr><td>B 键动作</td><td>H</td><td>B</td></tr>
+<tr><td>Start</td><td>回车</td><td>Start</td></tr>
+<tr><td>Select</td><td>空格</td><td>Select</td></tr>
+<tr><td>鼓组肩键</td><td>K / L</td><td>L / R（LB / RB）</td></tr>
+</tbody></table></div>
+<p class="muted">键盘和手柄提示随操作自动切换，具体动作以关卡提示为准。关卡退出使用原版允许的菜单；课堂中 Start 用于慢练，Select 用于退出。</p>
+</section>
+<section aria-labelledby="start-title"><h2 id="start-title">下载开放后的安装方法</h2>
+<ol><li>将 ZIP 下载或复制到 Mac，<strong>在 Mac 上解压</strong>，保留应用权限。</li><li>将“节奏天国Mac版.app”拖入“应用程序”，再双击打开。</li><li>首次正常游玩进入原版开场和节奏测试，之后从主菜单进入游戏，关卡随进度解锁。</li></ol>
+<p>进度和设置保存在 <code>~/Library/Application Support/Congdou/RhythmTengoku/</code>，位于应用之外。</p>
+</section>
+<footer>Mac 原生移植：葱豆 · V0.1 测试中
+<nav aria-label="其他下载与导航"><a href="../">返回总导航</a><a href="../rhythm-tengoku-windows/">Windows 版下载</a><a href="../rhythm-tengoku-android/">安卓版下载</a></nav>
+<p>当前仍待真实 Mac 测试确认。现有测试包使用临时签名，尚未进行 Developer ID 公证；正式下载开放时会同步安装说明。</p>
+</footer>
+</main></body></html>
