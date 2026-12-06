@@ -1,1 +1,1 @@
-db4ec3c999641843156da10c3c13b71904855831ffa0a56484e09471ad212c52  rhythm-tengoku-android-v1.0.5.apk
+182c3c6fcde38a85c2e7ddce82debe1e17b8395d414f31f7e072e1bfa3e2602f  rhythm-tengoku-android-v1.0.6.apk
