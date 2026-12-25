@@ -21,7 +21,7 @@ body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.8 system-ui,
 main{width:min(930px,92%);margin:auto;padding:18px 0 38px}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
 a:hover{text-decoration-thickness:2px}
-a:focus-visible{outline:3px solid #1260b3;outline-offset:4px}
+a:focus-visible,button:focus-visible{outline:3px solid #1260b3;outline-offset:3px}
 nav,footer,.brand,.actions,.open{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 nav,footer{justify-content:space-between;color:var(--soft);font-size:14px}
 nav{margin-bottom:16px}
@@ -58,6 +58,15 @@ h2 a:hover{text-decoration:underline;text-decoration-color:var(--orange)}
 .open{background:var(--ink);padding:8px 17px;border-radius:6px;color:#fff;text-decoration:none;justify-content:center}
 .open:hover{background:#373e46}
 .open span{color:#ffa34d;font-size:18px;line-height:1}
+#books>li[hidden],.pager[hidden]{display:none}
+#books.paginated{touch-action:pan-y pinch-zoom}
+.pager{justify-content:center;gap:8px 6px;margin:0;padding:20px 0 24px;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.pager span{width:100%;text-align:center}
+.pager button{width:44px;height:44px;padding:0;border:1px solid var(--rule);border-radius:12px;background:white;color:var(--ink);font:600 15px/1 system-ui;cursor:pointer}
+.pager button:first-of-type,.pager button:last-of-type{font-size:22px}
+.pager button:disabled{color:#a5abb1;background:var(--ground);cursor:default}
+.pager button:enabled:hover{border-color:var(--orange)}
+.pager [aria-current]{background:var(--ink);border-color:var(--ink);color:white;box-shadow:inset 0 -3px var(--orange)}
 .note{border-top:1px solid var(--rule);color:var(--soft);font-size:15px;padding:22px 0 26px}
 footer{padding:14px 0}
 @media(max-width:880px){.lanes{width:116px;top:29px}header{padding-top:28px}header p{max-width:none}}
@@ -97,8 +106,8 @@ footer{padding:14px 0}
       <p>跑步书里，有些章节适合慢慢读，有些表格每次安排训练都要翻。我把翻译的电子书和做过的互动网页放在这里，方便你读懂训练原理，也能拿自己的成绩试一试。</p>
     </header>
 
-    <!-- 每个跑步专题在这里维护一个 li，使用相对路径。序号由 CSS 自动生成。 -->
-    <ol aria-label="跑步书籍与专题">
+    <!-- 每个专题加一个 li，设唯一 id，使用相对路径。序号和分页自动生成。 -->
+    <ol id="books" aria-label="跑步书籍与专题">
       <li id="science">
         <figure><img class="cover" src="./the-science-of-running/assets/book-cover.jpeg" width="566" height="734" alt="The Science of Running 英文原书封面"></figure>
         <div class="intro">
@@ -129,9 +138,93 @@ footer{padding:14px 0}
         </div>
       </li>
     </ol>
+    <nav class="pager" aria-label="书架分页" hidden><span role="status"></span></nav>
     <p class="note">以后整理的跑步书籍和互动专题，都会收录在这一页。收藏这个网址就能随时回来查找。</p>
   </article>
   <footer><a href="./">← 返回防杠导航</a><a href="#top">回到顶部 ↑</a></footer>
 </main>
+<script>
+(() => {
+  const perPage = 6;
+  const list = document.querySelector('#books');
+  const books = Array.from(list.children);
+  const total = Math.ceil(books.length / perPage);
+  if (total <= 1) return;
+
+  list.classList.add('paginated');
+  const pager = document.querySelector('.pager');
+  const status = pager.querySelector('span');
+  let page = 1;
+
+  function button(text, label, target) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.textContent = text;
+    el.setAttribute('aria-label', label);
+    el.disabled = target < 1 || target > total;
+    if (target === page) el.setAttribute('aria-current', 'page');
+    el.addEventListener('click', () => go(target));
+    pager.append(el);
+  }
+
+  function render(next) {
+    page = Math.max(1, Math.min(next, total));
+    const start = (page - 1) * perPage;
+    list.style.counterReset = 'book ' + start;
+    books.forEach((book, i) => book.hidden = i < start || i >= start + perPage);
+    pager.replaceChildren(status);
+    status.textContent = '第 ' + page + ' / ' + total + ' 页 · 共 ' + books.length + ' 本';
+    button('←', '上一页', page - 1);
+    const first = Math.max(1, Math.min(page - 1, total - 2));
+    for (let i = first; i <= Math.min(first + 2, total); i++) button(i, '第 ' + i + ' 页', i);
+    button('→', '下一页', page + 1);
+    pager.hidden = false;
+  }
+
+  function go(next) {
+    if (next < 1 || next > total || next === page) return;
+    history.pushState(null, '', '#page-' + next);
+    render(next);
+    list.querySelector('li:not([hidden]) h2 a')?.focus({preventScroll:true});
+    list.scrollIntoView();
+  }
+
+  // 保留书籍直达链接。页码写进网址，刷新或从读本返回时仍在原页。
+  function restore() {
+    const hash = location.hash.slice(1);
+    const index = books.findIndex(book => book.id && book.id === hash);
+    const match = /^page-(\d+)$/.exec(hash);
+    if (index >= 0) {
+      render(Math.floor(index / perPage) + 1);
+      books[index].scrollIntoView();
+    } else {
+      render(match ? Number(match[1]) : 1);
+    }
+  }
+  restore();
+  window.addEventListener('hashchange', restore);
+  document.querySelector('footer a[href="#top"]').addEventListener('click', event => {
+    event.preventDefault();
+    document.querySelector('#top').scrollIntoView();
+  });
+
+  // 单指横滑才翻页，给系统边缘返回、缩放和上下滚动留出空间。
+  let start;
+  list.addEventListener('touchstart', event => {
+    const touch = event.touches[0];
+    start = event.touches.length === 1 && touch.clientX > 24 && touch.clientX < innerWidth - 24
+      && !(window.visualViewport?.scale > 1) ? touch : null;
+  }, {passive:true});
+  list.addEventListener('touchcancel', () => start = null);
+  list.addEventListener('touchend', event => {
+    if (!start || event.touches.length) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) >= 72 && Math.abs(dx) > Math.abs(dy) * 2) go(page + (dx < 0 ? 1 : -1));
+  }, {passive:true});
+})();
+</script>
 </body>
 </html>
