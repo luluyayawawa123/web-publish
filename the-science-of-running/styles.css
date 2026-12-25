@@ -45,7 +45,7 @@ img { display: block; height: auto }
 header, footer, .section-heading { display: flex; align-items: center; justify-content: space-between }
 header { height: 84px; border-bottom: 1px solid var(--line) }
 header a, .online a, .section-heading a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px }
-.brand { color: var(--accent-deep); gap: 5px; font: italic 800 26px/1 Runner, sans-serif; letter-spacing: -.045em }
+.brand { color: #121315; gap: 5px; font: italic 800 26px/1 Runner, sans-serif; letter-spacing: -.045em }
 .brand img { width: 42px }
 .back, .section-heading a { font-size: 14px; font-weight: 600 }
 .back svg, .section-heading svg, .go { transition: transform .2s ease }
@@ -86,7 +86,6 @@ figure {
   width: 58%;
   transform: perspective(1200px) rotateZ(-9deg) rotateY(-13deg) rotateX(9deg);
   box-shadow: 3px 5px 3px rgba(23,27,22,.28), 13px 24px 24px -9px rgba(23,27,22,.33), 22px 46px 45px -16px rgba(23,27,22,.29);
-  transition: transform .35s ease;
   border-radius: 2px 5px 5px 2px;
 }
 .volume img { position: relative; width: 100%; border-radius: inherit }
@@ -108,9 +107,6 @@ figure {
   border-radius: inherit;
   background: linear-gradient(90deg, #20190952, #ffffff5e 1.3%, #372b120a 3.2%, #140e012b 4.4%, #fff3 5.3%, transparent 9%, #130c000a 99.5%, #fff5);
   box-shadow: inset 0 0 0 1px #3331;
-}
-@media (hover: hover) {
-  .volume:hover { transform: perspective(1200px) rotateZ(-6deg) rotateY(-9deg) rotateX(6deg) translateY(-5px) }
 }
 .identity { align-self: end }
 .original {
