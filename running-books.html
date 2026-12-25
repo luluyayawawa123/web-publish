@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跑步书架 · 中文电子书与互动读本 - 防杠导航</title>
+<meta name="description" content="从《跑步的科学》中文译本到《丹尼尔斯跑步方程式》互动读本。读训练原理，用比赛成绩查配速，按周看训练计划。">
+<link rel="canonical" href="https://luluyayawawa123.github.io/web-publish/running-books.html">
+<link rel="icon" type="image/png" href="./daniels-running-formula/assets/runnerloc.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="跑步书架 · 中文电子书与互动读本">
+<meta property="og:description" content="下载《跑步的科学》中文译本，在线读《丹尼尔斯跑步方程式》，查询训练配速与每周课表。">
+<meta property="og:url" content="https://luluyayawawa123.github.io/web-publish/running-books.html">
+<meta property="og:image" content="https://luluyayawawa123.github.io/web-publish/daniels-running-formula/assets/runner.webp">
+<style>
+@font-face{font-family:Runner;src:url("./daniels-running-formula/assets/barlow.woff2") format("woff2");font-weight:800;font-style:italic;font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#191c20;--soft:#555f69;--rule:#d9dddf;--orange:#ed7319;--paper:#fff;--ground:#f4f5f5}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.8 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main{width:min(930px,92%);margin:auto;padding:18px 0 38px}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #1260b3;outline-offset:4px}
+nav,footer,.brand,.actions,.open{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav,footer{justify-content:space-between;color:var(--soft);font-size:14px}
+nav{margin-bottom:16px}
+nav>a,footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+nav>a:hover,footer a:hover{text-decoration:underline}
+.brand{gap:6px;flex-wrap:nowrap;font:italic 800 23px/1 Runner,Arial,sans-serif;letter-spacing:-.5px;color:#21221f}
+.brand img{width:37px;height:35px;object-fit:contain}
+article{padding:0 clamp(22px,5vw,52px);border-radius:14px;background:var(--paper);border:1px solid #dde1e3}
+header{position:relative;padding:38px 0 28px}
+h1,h2,p,ol,figure{margin:0}
+h1,h2{line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,48px);letter-spacing:-.04em}
+h1::after{content:"";display:inline-block;width:.12em;height:.51em;transform:skew(-21deg);background:var(--orange);box-shadow:.19em 0 var(--orange);margin-left:.28em}
+header p{max-width:36em;margin-top:14px;font-size:17px;color:#414953}
+.lanes{position:absolute;width:23%;max-width:185px;top:44px;right:0;color:var(--orange)}
+ol{padding:0;list-style:none;counter-reset:book}
+li{display:grid;grid-template-columns:174px minmax(0,1fr);gap:0 clamp(24px,4vw,42px);align-content:center;border-top:1px solid var(--rule);padding:34px 0;counter-increment:book}
+figure{align-self:center;grid-row:1/4;display:grid;place-items:center;padding:20px;background:#f1f0ec;border-radius:9px}
+.cover{display:block;width:100%;height:auto;box-shadow:0 8px 14px -6px #211d1866,0 1px 3px #0002}
+.formula{background:#eef0f2}
+.jacket{aspect-ratio:566/734;background:#fff;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 8px 14px -6px #211d1850,0 1px 3px #0002}
+.jacket strong{align-self:flex-start;max-width:86%;font-style:italic;font-size:21px;letter-spacing:-.05em;font-weight:950;line-height:1.16;margin:12% 0 0 10%}
+.jacket img{display:block;width:100%;height:51%;object-fit:cover;object-position:right center}
+.jacket::after{content:"";display:block;background:#ffe500;height:5%}
+.kind{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--soft)}
+.kind::before{content:counter(book,decimal-leading-zero);font:italic 800 19px/1 Runner,Arial,sans-serif;color:var(--ink);box-shadow:inset 0 -5px #ffcd9d}
+h2{font-size:clamp(23px,3vw,28px);margin:7px 0 3px;letter-spacing:-.025em}
+h2 a{text-decoration:none}
+h2 a:hover{text-decoration:underline;text-decoration-color:var(--orange)}
+.author{font-size:14px;color:var(--soft)}
+.copy{margin:13px 0 16px}
+.actions{gap:4px 20px;font-size:14px;font-weight:600}
+.actions a{min-height:44px;display:inline-flex;align-items:center}
+.open{background:var(--ink);padding:8px 17px;border-radius:6px;color:#fff;text-decoration:none;justify-content:center}
+.open:hover{background:#373e46}
+.open span{color:#ffa34d;font-size:18px;line-height:1}
+.note{border-top:1px solid var(--rule);color:var(--soft);font-size:15px;padding:22px 0 26px}
+footer{padding:14px 0}
+@media(max-width:880px){.lanes{width:116px;top:29px}header{padding-top:28px}header p{max-width:none}}
+@media(max-width:680px){
+ main{padding-top:8px}nav{margin-bottom:8px}.brand{font-size:20px}.brand img{width:32px}
+ article{padding:0 18px}header{padding:24px 0 22px}header p{font-size:16px;margin-top:10px}
+ .lanes{width:86px;top:27px}
+ li{grid-template-columns:80px minmax(0,1fr);gap:0 15px;padding:24px 0}
+ figure{grid-row:1;padding:0;background:none}.formula{background:none}.jacket strong{font-size:13px}
+ .intro{align-self:center}.kind,.author{font-size:12px}h2{font-size:21px;line-height:1.38}
+ .actions,.copy{grid-column:1/-1}.copy{margin-top:17px}
+ .actions{gap:4px 16px}.open{padding:8px 13px}.note{padding:18px 0}
+}
+@media(max-width:400px){
+ li{grid-template-columns:65px minmax(0,1fr);column-gap:12px}
+ .jacket strong{font-size:11px}.actions .open{width:100%}.actions{justify-content:space-between}
+ .lanes{width:68px;top:31px}article{padding:0 15px}
+}
+@media(max-width:345px){.lanes{display:none}.actions{gap:2px 10px}.brand{font-size:18px}}
+</style>
+</head>
+<body id="top">
+<main>
+  <nav aria-label="文章导航">
+    <a href="./">← 返回防杠导航</a>
+    <span class="brand"><img src="./daniels-running-formula/assets/runnerloc.png" width="37" height="35" alt="">RunnerLoc</span>
+  </nav>
+  <article>
+    <header>
+      <h1>跑步书架</h1>
+      <svg class="lanes" viewBox="0 0 180 68" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+        <path d="M0 64H31C84 64 80 4 137 4H180"/>
+        <path d="M30 64H52C105 64 101 15 153 15H180"/>
+        <path d="M60 64H73C126 64 122 26 167 26H180"/>
+        <path d="M90 64H94C147 64 143 37 180 37"/>
+      </svg>
+      <p>跑步书里，有些章节适合慢慢读，有些表格每次排课都要翻。这里把中文电子书和互动读本放在一起，方便你读懂训练原理，也能拿自己的成绩试一试。</p>
+    </header>
+
+    <!-- 每个跑步专题在这里维护一个 li，使用相对路径。序号由 CSS 自动生成。 -->
+    <ol aria-label="跑步书籍与专题">
+      <li id="science">
+        <figure><img class="cover" src="./the-science-of-running/assets/book-cover.jpeg" width="566" height="734" alt="The Science of Running 英文原书封面"></figure>
+        <div class="intro">
+          <div class="kind">中文译本 · EPUB / AZW3</div>
+          <h2><a href="./the-science-of-running/">跑步的科学</a></h2>
+          <p class="author" lang="en">Steve Magness · The Science of Running</p>
+        </div>
+        <p class="copy">为什么有时呼吸还算轻松，双腿却越来越沉？从肌肉供能到大脑对疲劳的调节，马格尼斯解释了哪些因素会限制耐力表现，以及身体如何适应一次次训练。</p>
+        <div class="actions">
+          <a class="open" href="./the-science-of-running/">前往译本下载页 <span aria-hidden="true">→</span></a>
+        </div>
+      </li>
+      <li id="daniels">
+        <figure class="formula" aria-hidden="true">
+          <div class="cover jacket"><strong>丹尼尔斯<br>跑步方程式</strong><img src="./daniels-running-formula/assets/runner.webp" alt=""></div>
+        </figure>
+        <div class="intro">
+          <div class="kind">互动读本 · 在线阅读</div>
+          <h2><a href="./daniels-running-formula/">丹尼尔斯跑步方程式</a></h2>
+          <p class="author">杰克·丹尼尔斯 · <span lang="en">Daniels’ Running Formula</span></p>
+        </div>
+        <p class="copy">如果你用 50 分钟跑完了 10 公里，下一次轻松跑该跑多快？把成绩填进配速计算器，就能对照轻松跑、门槛跑和间歇跑的配速。点进对应章节可以读原文，也可以选好比赛日期，按周查看课表。</p>
+        <div class="actions">
+          <a class="open" href="./daniels-running-formula/">打开互动读本 <span aria-hidden="true">→</span></a>
+          <a href="./daniels-running-formula/#tools/pace">VDOT 配速</a>
+          <a href="./daniels-running-formula/#plans">训练计划</a>
+          <a href="./daniels-running-formula/#charts">图表库</a>
+        </div>
+      </li>
+    </ol>
+    <p class="note">以后整理的跑步书籍和互动专题，都会收录在这一页。收藏这个网址就能随时回来查找。</p>
+  </article>
+  <footer><a href="./">← 返回防杠导航</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</body>
+</html>
