@@ -84,7 +84,9 @@ function cropWeek([n,start,end],id) {
  return `<button class="week-image" aria-label="放大原表" data-fig="${id}" data-page="${figById(id).p.indexOf(n)}" style="aspect-ratio:${w}/${end-start}"><img src="./book/${n}.jpg" alt="本周课表原图" style="top:-${100*start/(end-start)}%"></button>`
 }
 function plansPage(group,index,week){
+ if(!group)group=store.planGroup;
  if(!Object.hasOwn(planCategories,group))group='marathon';
+ if(index==null||index==='')index=store['planIndex-'+group];
  const full=group==='marathon',isHalf=group==='half';
  const options=full?marathon:isHalf?[['半马专项',124,18,'对应第 7～24 周。前 6 周的基础训练安排请先阅读第 13 章。']]:otherPlans[group].map(n=>[figById(n).t.split(' ').slice(2).join(' '),n]);
  const idx=Number.isInteger(+index)&&options[+index]?+index:0;
@@ -92,8 +94,11 @@ function plansPage(group,index,week){
  const band=[136,146].includes(id)?Math.max(0,Math.min(6,Number(store.band)||0)):0;
  const schedule=isHalf?half:[q2[band],novice,cycle4[band],five,km,duration18,miles,beginner12][idx];
  const key=group+'-'+id+'-'+band;
- const at=Number.isInteger(+week)&&week>0&&week<=count?+week-1:store[key]||0;
+ const at=Number.isInteger(+week)&&week>0&&week<=count?+week-1:Number.isInteger(store[key])&&store[key]>=0&&store[key]<count?store[key]:0;
  planState={group,idx,id,key,band,schedule,at,count,chapter,title};
+ store.planGroup=group;store['planIndex-'+group]=idx;
+ if(count)store[key]=at;
+ save();
  return `<div class="wrap page">${heading('TRAINING PLANS','训练计划')}<div class="tabs">${Object.entries(planCategories).map(([k,v])=>`<a href="#plans/${k}" class="${k===group?'active':''}">${v}</a>`).join('')}</div>
  <div class="plan-grid"><div class="plan-nav">${options.map(([name,n,len],i)=>`<a href="#plans/${group}/${i}" class="${i===idx?'active':''}">${name}${len?`<small>${len} 周</small>`:icon('right',16)}</a>`).join('')}</div>
  <div class="plan-content"><section class="panel detail"><div class="line"><h2>${title}</h2><a class="more" href="${link(chapter,full?'sigil_toc_id_'+[52,51,53,54,55,55,55,56][idx]:'')}">${label(chapter)} 原文 ${icon('arrow',16)}</a></div>

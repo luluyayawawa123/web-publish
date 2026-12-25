@@ -33,14 +33,26 @@ const opt=(list,v)=>list.map((s,i)=>`<option value="${i}" ${i==v?'selected':''}>
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const fmt=x=>Number(x.toFixed(2));
 const today=()=>{let d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
-let store={},storage=true;
-try{store=JSON.parse(localStorage.getItem('runnerloc.drf.v1')||'{}')||{}}catch{storage=false}
-let {marks=[],pos={},font=19,night=false,race=1,record='00:50:00',unit='book',log={},done={},raceDay='',peak=64}=store;
+let marks,pos,font,night,race,record,unit,log,drafts,done,raceDay,peak;
+function loadPreferences(){
+ ({marks=[],pos={},font=19,night=false,race=1,record='00:50:00',unit='book',log={},drafts={},done={},raceDay='',peak=64}=store);
+ if(!isMap(drafts))drafts={};
+ if(!isMap(log))log={};
+ if(!Number.isInteger(race)||!races[race]||typeof record!=='string'||estimate(race,clockSeconds(record))===null){race=1;record='00:50:00'}
+ if(!['book','km','mile'].includes(unit))unit='book';
+ // 初始默认值不算作用户操作，未编辑的标签页退出时不应回写默认值。
+ collectPreferences();
+ baseline=JSON.stringify(store);
+}
+loadPreferences();
 let toastId;
 function toast(s){clearTimeout(toastId);$('#toast').textContent=s;$('#toast').className='on';toastId=setTimeout(()=>$('#toast').className='',2400)}
+function collectPreferences(){
+  Object.assign(store,{marks,pos,font,night,race,record,unit,log,drafts,done,raceDay,peak});
+}
 function save(){
-  try{localStorage.setItem('runnerloc.drf.v1',JSON.stringify({...store,marks,pos,font,night,race,record,unit,log,done,raceDay,peak}))}
-  catch{if(storage)toast('浏览器未能保存数据，本次会话内仍可使用');storage=false}
+  collectPreferences();
+  persist();
 }
 let current='',arg='',anchor='',article=null,scrollTimer,paused=false;
 function header(){
@@ -77,8 +89,13 @@ function pacePanel(mini=false){
  <div id="feedback" role="status"></div></div>
  <div id="paceResult"></div></section>${mini?'':'<div id="details"></div>'}`;
 }
-function feedback(msg=''){
- const e=$('#feedback');e.textContent=msg;e.classList.toggle('error',!!msg);
+function feedback(msg='',error=false){
+ const e=$('#feedback');e.textContent=msg;e.classList.toggle('error',error);
+ if(error)noteInvalid();
+}
+function noteInvalid(){
+ const el=$('#localNote');
+ if(el&&storage)el.textContent='本次输入无效，未保存';
 }
 function renderPace(score,manual=false){
  const fixed=Math.round(score),r=rows[fixed-20],vals=paceValues(r,unit);
@@ -107,21 +124,33 @@ function renderPace(score,manual=false){
  }else $('#details').replaceChildren(...panel.children);
 }
 let shownScore=40,manualScore=false;
+function savePace(field){
+ const slider=manualScore?shownScore:null;
+ const title=manualScore?'按整数查表':races[race]+' · '+record;
+ const pace=paceValues(rows[Math.round(shownScore)-20],unit)[2];
+ remember('pace',{race,record,unit,slider},title,'VDOT '+shownScore.toFixed(1)+' · 门槛跑 '+pace+' / '+(unit==='mile'?'英里':'公里'),field);
+}
 function bindPace(){
  const calc=$('#calc');if(!calc)return;
- function update(){
+ function update(restore=false){
    let r=+$('#race').value,t=clockSeconds($('#record').value),v=estimate(r,t);
    if(v===null){
-    feedback(!Number.isFinite(t)?'请按 时:分:秒 或 分:秒 输入，秒数小于 60。':`该距离可查 ${time(rows.at(-1)[r])} 至 ${time(rows[r?10:0][r])}。`);
+    feedback(!Number.isFinite(t)?'请按 时:分:秒 或 分:秒 输入，秒数小于 60。':`该距离可查 ${time(rows.at(-1)[r])} 至 ${time(rows[r?10:0][r])}。`,true);
     $('#paceResult').innerHTML='<p class="subtle">请核对输入后重新计算。</p>';if($('#details'))$('#details').innerHTML='';return;
    }
    race=r;record=time(t,true);$('#record').value=record;
-   feedback();shownScore=v;manualScore=false;renderPace(v);save()
+   const last=recent('pace')[0]?.values;
+   const slide=restore&&last?.race===race&&last.record===record?last.slider:null;
+   manualScore=Number.isInteger(slide)&&slide>=20&&slide<=85;
+   shownScore=manualScore?slide:v;
+   feedback(manualScore?'当前为手动查表，点击计算可切回比赛成绩。':'');
+   renderPace(shownScore,manualScore);
+   if(!restore)savePace();
  }
  calc.onsubmit=e=>{e.preventDefault();update()};
  $('#race').onchange=()=>{const v=rowAt(shownScore)[$('#race').value];if(v)$('#record').value=time(v,true);update()};
  $('#record').onfocus=e=>e.target.select();
- update();
+ update(true);
 }
 
 const actionMap={16:'tools/stress',40:'tools/belt',41:'tools/belt',42:'tools/convert',43:'tools/convert',45:'tools/pace',46:'tools/pace',48:'tools/pace',50:'tools/pace',52:'tools/pace',54:'tools/load',64:'tools/season',65:'tools/season',81:'tools/alt',171:'tools/rest',178:'tools/convert',182:'tools/convert',184:'tools/convert'};
@@ -255,17 +284,20 @@ function filterCharts(){
 }
 
 function toolsPage(k){
- return `<div class="wrap page">${heading('RUNNING TOOLS','跑步工具')}<div class="tabs">${Object.entries(toolsList).map(([t,v])=>`<a href="#tools/${t}" class="${t===k?'active':''}">${v}</a>`).join('')}</div>${k==='pace'?pacePanel():extraTool(k)}</div>`;
+ return `<div class="wrap page"><div class="tools-head">${heading('RUNNING TOOLS','跑步工具')}${memoryBar()}</div><div class="tabs">${Object.entries(toolsList).map(([t,v])=>`<a href="#tools/${t}" class="${t===k?'active':''}">${v}</a>`).join('')}</div>${k==='pace'?pacePanel():extraTool(k)}</div>`;
 }
 function about(){
  return `<div class="wrap page about">${heading('ABOUT','版本与数据说明')}<h2>关于读本</h2><p>据杰克·丹尼尔斯《丹尼尔斯经典跑步训练法：世界最佳跑步教练的跑步公式》第 3 版简体中文 EPUB 整理。各章节保留原文、注释和插图，版头可展开。跑步机表 4-5～4-8、半马表 13-3 及其后配图从书内未关联的资源补回。目录、图表短标题、训练导航与计算工具为网页版编排。</p>
  <p><a href="#read/1">查看原书版权信息</a>　<a href="#read/0">查看原书封面和扉页</a></p>
  <h2>配速和计划</h2><p>根据表 5-1～5-3 查询比赛成绩。相邻成绩之间线性插值，配速取最近整数档。E、M、T 采用每公里用时，I 采用每 400 米用时，R 采用每 200 米用时。公里和英里模式按距离等比例转换，1 英里为 1.609344 公里。原表部分数字有重复和取整差异，可在图表库核对。</p><p>交互课表中的缩写、单位和周次请结合相应章节。训练安排以原书说明为准，计算结果不代表完赛承诺。</p>
- <h2>本机数据</h2><p>阅读进度、书签、最近输入、计划勾选和压力日记保存在本浏览器。更换浏览器、清除网站数据或从本地文件切换到线上地址，记录不会同步。</p>
+ <h2>本机数据</h2><p>阅读进度、书签、计算记录、训练计划和压力日记只保存在本浏览器内。7 个计算工具各保留最近 10 组不同的有效输入，打开时重新计算结果。在「最近计算」里可以恢复旧记录或清空当前工具。VDOT 手动查表不会改变训练计划采用的比赛成绩。</p>
+ <p>压力评分按日期自动保存草稿，点「保存当日评分」后才计入趋势图。换设备、换浏览器或从本地文件切换到线上网址时，记录不会同步。清除网站数据会删除记录。</p>
  <h2>图像与字体</h2><p>RunnerLoc 标识沿用同一站点的《跑步的科学》专题。首页的飞翼跑鞋插画由 AI 生成。字体使用 <a href="./assets/Noto-OFL.txt">Noto Sans SC</a> 和 <a href="./assets/Barlow-OFL.txt">Barlow</a>。</p></div>`;
 }
 function navigate(){
  if(dialog.open)dialog.close();
+ edit=null;
+ syncLocal();
  let route=location.hash.slice(1).split('/');
  [current,arg,anchor]=route;anchor=anchor||'';
  if(!Object.hasOwn(menus,current)&&!['read','about'].includes(current))current='home';
@@ -274,7 +306,11 @@ function navigate(){
  paused=true;
  document.body.classList.toggle('night',article!=null&&night);
  header();
- if(current==='tools'&&!Object.hasOwn(toolsList,arg))arg='pace';
+ if(current==='tools'){
+  if(!arg)arg=store.lastTool;
+  if(!Object.hasOwn(toolsList,arg))arg='pace';
+  if(store.lastTool!==arg){store.lastTool=arg;save()}
+ }
  main.innerHTML=current==='read'?reader(article):current==='book'?`<div class="wrap page">${heading('CONTENTS','全书目录','15 章 · 4 个附录 · 79 组图表')}${directory(false,-1)}</div>`:current==='tools'?toolsPage(arg):current==='plans'?plansPage(arg,anchor,route[3]):current==='charts'?charts():current==='about'?about():home();
  document.title=(article!=null?BOOK[article].title+' · ':current==='home'?'':(menus[current]||'版本说明')+' · ')+'丹尼尔斯跑步方程式 · RunnerLoc';
  bindPace();
@@ -282,6 +318,7 @@ function navigate(){
   $('#chapterSel').onchange=$('#kindSel').onchange=$('#figQuery').oninput=filterCharts;filterCharts()
  }
  if(current==='tools'&&arg!=='pace')bindTool(arg);
+ if(current==='tools')updateMemoryNote(arg);
  if(current==='plans')bindPlans();
  for(const tab of $$('.tabs .active,.plan-nav .active')){
    const container=tab.parentNode;
@@ -329,7 +366,7 @@ document.addEventListener('click',e=>{
  }
  if(d.fig)view(d.fig,+d.page||0);
  if(d.term){$('#query').value=d.term;$('#query').oninput()}
- if(d.unit){unit=d.unit;save();renderPace(shownScore,manualScore)}
+ if(d.unit){unit=d.unit;renderPace(shownScore,manualScore);savePace()}
  if(el.tagName==='A'&&el.hash){
   if(dialog.open)dialog.close();
   if(el.hash==='#main'){e.preventDefault();main.focus();return}
@@ -339,6 +376,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
  if(e.target.id==='scoreSlider'){
    shownScore=+e.target.value;manualScore=true;renderPace(shownScore,true);
+   feedback('当前为手动查表，点击计算可切回比赛成绩。');savePace(e.target);
  }
 });
 dialog.addEventListener('click',e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}});
@@ -361,36 +399,59 @@ function extraTool(k){
  load:[54,sel('zone','训练类型',loads.map(l=>l[0]))+sel('level','强度（% VDOT）',[])+num('minutes','持续时间（分钟）',30,0.1,1440),'按表 5-4 每分钟积分乘以持续时间，可累加一次训练的不同段落。'],
  rest:[171,num('before','休整前 VDOT',50,1,100)+num('days','休整天数',28,0,3650,1)+sel('cross','腿部有氧训练',['未进行','有进行'])+num('oldWeight','休整前体重（公斤）',60,1,500)+num('weight','现在体重（公斤）',60,1,500),'按表 15-1 调整体重和休整时间，未列天数在相邻行间插值，72 天起采用末行。'],
  alt:[81,sel('height','海拔（米）',[1000,1500,2000,2250],2)+num('minutes','原比赛用时（分钟）',20,5,30),'按原书表 8-1 的四档海拔估算时间增量，限时长 5～30 分钟，行间使用线性插值。'],
- stress:[16,`<label>记录日期<input type="date" name="day" value="${today()}" required></label>`,'参照表 2-1 对八项状态打分。1 表示很好，5 表示糟糕。记录仅保存在当前浏览器。']
+ stress:[16,`<label>记录日期<input type="date" name="day" value="${today()}" required></label>`,'参照表 2-1 对八项状态打分。1 表示很好，5 表示糟糕。草稿自动保留，保存当日评分后才会计入趋势图。']
  };
  const [id,fields,desc]=forms[k],b=figById(id);
  return `<section class="panel detail"><div class="line"><h2>${toolsList[k]}</h2><a class="more" href="${link(b.i,b.a)}">${b.t.split(' ').slice(0,2).join(' ')} 原文 ${icon('arrow',16)}</a></div>
  <p>${desc}</p><form id="toolForm" class="fields">${fields}</form><div id="toolResult" aria-live="polite"></div></section>`;
 }
 function metrics(pairs){return '<div class="metrics">'+pairs.map(([k,v])=>`<div><small>${k}</small><strong>${v}</strong></div>`).join('')+'</div>'}
+function loadSegment([zone,level,t]){
+ const [type,start,factors]=loads[zone];
+ return {label:type+' '+(start+level*(start===105?5:1))+'%',t,pts:t*factors[level]};
+}
 function bindTool(k){
  const form=$('#toolForm'),result=$('#toolResult'),el=n=>form.elements.namedItem(n);
- const pieces=[];
+ const last=recent(k)[0]?.values||{};
+ const pieces=Array.isArray(last.pieces)?last.pieces.filter(p=>Array.isArray(p)&&p.length===3&&
+  Number.isInteger(p[0])&&Number.isInteger(p[1])&&loads[p[0]]?.[2][p[1]]&&Number.isFinite(p[2])&&p[2]>=.1&&p[2]<=1440):[];
+ function restore(input,value){
+  if(typeof value!=='string')return;
+  const fallback=input.value;input.value=value;
+  if(!input.value||!input.validity.valid)input.value=fallback;
+ }
+ for(const input of form.elements)restore(input,last[input.name]);
+ if(k==='stress'&&store.logView?.today===today())restore(el('day'),store.logView.day);
  form.onsubmit=e=>e.preventDefault();
- function update(e){
+ function update(e,initial=false){
   const name=e?.target.name;
-  if(k==='load'&&(!e||name==='zone')){
-    const [,,factors]=loads[+el('zone').value];
-    const [z,start]=loads[+el('zone').value];el('level').innerHTML=opt(factors.map((_,i)=>start+i*(start===105?5:1)+'%'),Math.floor(factors.length/2));
+  if(k==='load'&&(initial||name==='zone')){
+    const [,start,factors]=loads[+el('zone').value];
+    el('level').innerHTML=opt(factors.map((_,i)=>start+i*(start===105?5:1)+'%'),Math.floor(factors.length/2));
+    if(initial)restore(el('level'),last.level);
   }
-  if(k==='convert'&&name==='mode'){
+  if(k==='convert'&&(initial||name==='mode')){
     const mode=+el('mode').value;
     $('#timeLabel span').textContent=['每公里用时（分:秒）','总用时（时:分:秒）','时速（公里/小时）'][mode];
-    el('input').value=['5:00',time(+el('dist').value*300,true),'12'][mode];
+    if(!initial)el('input').value=['5:00',time(+el('dist').value*300,true),'12'][mode];
   }
-  if(!form.checkValidity()){result.innerHTML='<p class="warning">请填写有效数值，核对输入范围。</p>';return}
+  if(!form.checkValidity()){noteInvalid();result.innerHTML='<p class="warning">请填写有效数值，核对输入范围。</p>';return}
   const v=Object.fromEntries(new FormData(form));
-  if(k==='belt'){beltChart(+v.speed,+v.grade,result);return}
+  function keep(title,summary){
+   if(!initial)remember(k,v,title,summary,e?.target);
+  }
+  if(k==='belt'){
+   const pace=beltPaces[v.speed][v.grade];
+   beltChart(+v.speed,+v.grade,result);
+   keep(beltSpeeds[v.speed]+' 公里/小时 · 坡度 '+v.grade+'%',pace?'等效配速 '+time(pace)+' / 公里':'原表留空');
+   return;
+  }
   if(k==='convert'){
     const sec=clockSeconds(v.input),d=+v.dist;
     const s=[sec,sec/d,3600/Number(v.input)][+v.mode];
-    if(!Number.isFinite(s)||s<30||s>14400){result.innerHTML='<p class="warning">请核对格式，配速须在每公里 30 秒至 4 小时之间。</p>';return}
+    if(!Number.isFinite(s)||s<30||s>14400){noteInvalid();result.innerHTML='<p class="warning">请核对格式，配速须在每公里 30 秒至 4 小时之间。</p>';return}
     const splits=[.2,.4,.8,1,1.609344,3,5,10,15,20,21.0975,30,35,40,42.195];
+    keep(d+' 公里 · '+time(s)+' / 公里','总用时 '+time(d*s,true)+' · '+fmt(3600/s)+' 公里/小时');
     result.innerHTML=metrics([['总用时',time(d*s,true)],['配速 / 公里',time(s)],['公里 / 小时',fmt(3600/s)],['米 / 分钟',fmt(60000/s)]])+
     `<h3>等配速换算</h3><div class="splits">${splits.map(dist=>`<button data-distance="${dist}" class="${d===dist?'active':''}"><span>${dist<1?dist*1000+' 米':dist===1.609344?'1 英里':dist+' 公里'}</span><b>${time(s*dist)}</b></button>`).join('')}</div>`;
     $$('[data-distance]').forEach(b=>b.onclick=()=>{el('dist').value=b.dataset.distance;if(v.mode==='1')el('input').value=time(s*+b.dataset.distance,true);update()});
@@ -398,38 +459,54 @@ function bindTool(k){
   if(k==='season'){
     $('#weeksOut').textContent=v.weeks;
     const list=phases(+v.weeks);
+    keep('可用 '+v.weeks+' 周','四阶段周数　'+list.join(' / '));
     result.innerHTML=`<div class="phases">${list.map((n,i)=>n?`<span style="flex:${n};background:${colors[i]}">${n} 周</span>`:'').join('')}</div>`+
     list.map((n,i)=>`<div class="phase-row"><b style="color:${colors[i]}">0${i+1}</b><div>${stageNames[i]}</div><span>${n?'第 '+(list.slice(0,i).reduce((s,n)=>s+n,0)+1)+'～'+list.slice(0,i+1).reduce((s,n)=>s+n,0)+' 周':'未分配'}</span></div>`).join('')+'<p>按阶段顺序排列。分配到每段的具体课型见 <a href="#read/11">第 6 章</a>。</p>'
   }
   if(k==='rest'){
     const factor=valueAt(breakTable,+v.days,1+(+v.cross)),adj=v.before*v.oldWeight/v.weight;
+    keep('休整 '+v.days+' 天 · '+(+v.cross?'有':'无')+'腿部有氧训练 · '+v.oldWeight+' → '+v.weight+' 公斤','VDOT '+v.before+' → '+(factor*adj).toFixed(1));
     result.innerHTML=metrics([['体重修正后的 VDOT',adj.toFixed(1)],['休整折算系数',factor.toFixed(3)],['调整后的 VDOT',(factor*adj).toFixed(1)]])+'<a class="more" href="#read/20/fig172">查看原书恢复训练的分期与跑量 →</a>';
   }
   if(k==='alt'){
     const table=[[5,1.5,3.75,6,7.75],[10,4.25,12.5,21,25.5],[20,9.75,30,51,61],[30,15.25,47.5,81,96.5]];
     const adds=[1,2,3,4].map(j=>valueAt(table,+v.minutes,j)),add=adds[v.height];
+    keep('海拔 '+el('height').selectedOptions[0].text+' 米 · '+v.minutes+' 分钟','预计用时 '+time(v.minutes*60+add)+' · 增加 '+fmt(add)+' 秒');
     result.innerHTML=metrics([['预计增加',fmt(add)+' 秒'],['预计用时',time(v.minutes*60+add)]])+adds.map((a,j)=>`<div class="alt-row">${[1000,1500,2000,2250][j]} 米<div><i style="width:${100*a/adds[3]}%;background:${v.height==j?'var(--carbon)':'var(--steel)'}"></i></div>+ ${fmt(a)} 秒</div>`).join('')
   }
   if(k==='load'){
-    const [label,,list]=loads[v.zone],factor=list[v.level],points=v.minutes*factor;
-    result.innerHTML=metrics([['每分钟积分',factor],['本段积分',fmt(points)],['已加入的总积分',fmt(pieces.reduce((s,x)=>s+x.pts,0))]])+
-    `<button class="primary" id="addSegment">${icon('plus',16)}加入本段</button>${pieces.map((p,i)=>`<div class="phase-row">${p.label} · ${p.t} 分钟 <b>${fmt(p.pts)} 分</b>${btn('removeSegment','close','移除此段','data-idx="'+i+'"')}</div>`).join('')}`;
-    $('#addSegment').onclick=()=>{pieces.push({label:label+' '+el('level').selectedOptions[0].text,t:v.minutes,pts:points});update()};
+    const segment=[+v.zone,+v.level,+v.minutes],{label,pts}=loadSegment(segment),list=pieces.map(loadSegment);
+    const total=fmt(list.reduce((s,x)=>s+x.pts,0));
+    v.pieces=pieces.slice();
+    keep(label+' · '+v.minutes+' 分钟','本段 '+fmt(pts)+' 分 · 已加入 '+list.length+' 段共 '+total+' 分');
+    result.innerHTML=metrics([['每分钟积分',loads[v.zone][2][v.level]],['本段积分',fmt(pts)],['已加入的总积分',total]])+
+    `<div class="line"><button class="primary" id="addSegment">${icon('plus',16)}加入本段</button>${list.length?'<button class="more" id="newWorkout">开始新训练</button>':''}</div>${list.map((p,i)=>`<div class="phase-row">${p.label} · ${p.t} 分钟 <b>${fmt(p.pts)} 分</b>${btn('removeSegment','close','移除此段','data-idx="'+i+'"')}</div>`).join('')}`;
+    $('#addSegment').onclick=()=>{pieces.push(segment);update()};
+    if(list.length)$('#newWorkout').onclick=()=>{pieces.length=0;update();toast('已开始新训练，上次训练可在最近计算中找回')};
     $$('[data-idx]').forEach(b=>b.onclick=()=>{pieces.splice(+b.dataset.idx,1);update()})
   }
   if(k==='stress'){
-    const scores=log[v.day]||Array(8).fill(3);
+    if(!initial){store.logView={today:today(),day:v.day};save()}
+    const saved=validScores(log[v.day])?log[v.day]:Array(8).fill(3);
+    const scores=validScores(drafts[v.day])?drafts[v.day]:saved;
     const sum=a=>a.reduce((s,n)=>s+n,0);
     result.innerHTML=`<div class="stress">${['昨晚的睡眠','疼痛、生病','训练和恢复','柔韧性','能量和营养','身体压力','心理压力','其他'].map((s,i)=>`<label>${s}<select aria-label="${s}">${opt(['1 很好','2 好','3 一般','4 不太好','5 糟糕'],scores[i]-1)}</select></label>`).join('')}</div>
     <div class="line"><button class="primary" id="saveLog">保存当日评分</button><strong id="sum">合计 ${sum(scores)} 分</strong></div>
-    <h3 class="week-label">截至所选日期的 14 天</h3><div class="weeks bars">${range(-13,0).map(n=>{const day=dateOffset(v.day,n),score=log[day]?sum(log[day]):0;return `<button data-day="${day}" title="${day}">${score||'—'}<i style="height:${score*2+2}px"></i>${day.slice(5)}</button>`}).join('')}</div>`;
+    <button id="discardDraft" ${scores===saved?'hidden':''}>放弃这一天的草稿</button>
+    <h3 class="week-label">截至所选日期的 14 天</h3><div class="weeks bars">${range(-13,0).map(n=>{const day=dateOffset(v.day,n),score=validScores(log[day])?sum(log[day]):0;return `<button data-day="${day}" title="${day}">${score||'—'}<i style="height:${score*2+2}px"></i>${day.slice(5)}</button>`}).join('')}</div>`;
     const inputs=$$('.stress select'),values=()=>inputs.map(el=>+el.value+1);
-    inputs.forEach(el=>el.onchange=()=>$('#sum').textContent='合计 '+sum(values())+' 分');
-    $('#saveLog').onclick=()=>{log[v.day]=values();save();update();toast(storage?'已保存当日评分':'仅在本次会话内保存')};
+    inputs.forEach(el=>el.onchange=()=>{
+     const next=values();$('#sum').textContent='合计 '+sum(next)+' 分';
+     if(next.every((n,i)=>n===saved[i]))delete drafts[v.day];else drafts[v.day]=next;
+     $('#discardDraft').hidden=!drafts[v.day];save();updateMemoryNote(k);
+    });
+    $('#discardDraft').onclick=()=>{delete drafts[v.day];update()};
+    $('#saveLog').onclick=()=>{log[v.day]=values();delete drafts[v.day];update();toast(storage?'已保存当日评分':'仅在本次会话内保存')};
     $$('[data-day]').forEach(b=>b.onclick=()=>{el('day').value=b.dataset.day;update()})
+    updateMemoryNote(k);
   }
  }
- form.oninput=update;update()
+ form.oninput=update;update(null,true)
 }
 
 function beltChart(speed,grade,result){
@@ -448,7 +525,7 @@ function beltChart(speed,grade,result){
  map.onclick=e=>{
   const pair=e.target.dataset.cell;if(!pair)return;
   const [s,g]=pair.split('-');$('[name=speed]').value=s;$('[name=grade]').value=g;
-  beltChart(+s,+g,result)
+  $('#toolForm').oninput()
  }
 }
 
