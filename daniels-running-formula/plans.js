@@ -65,9 +65,9 @@ const marathon=[
  ['新手计划',133,18,'初跑或重新开始跑步。前期每周 3～5 次，按照原书说明选取 A～E 课程。'],
  ['4 周周期',146,26,'每四周安排一周轻松跑，其余周以两次质量训练为主。'],
  ['5 周周期',157,5,'以长跑、马拉松配速跑和门槛跑为主，按五周循环查看。'],
- ['18 周 · 公里',161,18,'按公里安排训练。课程顺序和轻松日详见下方逐日原表。'],
- ['18 周 · 时间',165,18,'按分钟分配训练时间，点击原文查阅训练组合和恢复方式。'],
- ['18 周 · 英里',158,18,'按英里安排训练，按表中顺序安排质量课及轻松日。'],
+ ['18 周·公里',161,18,'按公里安排训练。课程顺序和轻松日详见下方逐日原表。'],
+ ['18 周·时间',165,18,'按分钟分配训练时间，点击原文查阅训练组合和恢复方式。'],
+ ['18 周·英里',158,18,'按英里安排训练，按表中顺序安排质量课及轻松日。'],
  ['最后 12 周',167,12,'用于已有训练基础的最后 12 周。两次质量课间至少留两个轻松日。']
 ];
 function planRoute(n){
@@ -100,7 +100,10 @@ function plansPage(group,index,week){
  if(count)store[key]=at;
  save();
  return `<div class="wrap page">${heading('TRAINING PLANS','训练计划')}<div class="tabs">${Object.entries(planCategories).map(([k,v])=>`<a href="#plans/${k}" class="${k===group?'active':''}">${v}</a>`).join('')}</div>
- <div class="plan-grid"><div class="plan-nav">${options.map(([name,n,len],i)=>`<a href="#plans/${group}/${i}" class="${i===idx?'active':''}">${name}${len?`<small>${len} 周</small>`:icon('right',16)}</a>`).join('')}</div>
+ <div class="plan-grid"><div class="plan-nav" data-plan="${group}">${options.map(([name,n,len],i)=>{
+  const [event,volume]=name.split(' · 每周 ');
+  return `<a href="#plans/${group}/${i}" class="${i===idx?'active':''}"><span>${event}${volume?`<span class="plan-volume">每周 ${volume}</span>`:''}</span>${len?`<small>${len} 周</small>`:icon('right',16)}</a>`;
+ }).join('')}</div>
  <div class="plan-content"><section class="panel detail"><div class="line"><h2>${title}</h2><a class="more" href="${link(chapter,full?'sigil_toc_id_'+[52,51,53,54,55,55,55,56][idx]:'')}">${label(chapter)} 原文 ${icon('arrow',16)}</a></div>
  ${count?`<p>${desc}</p><div class="fields">${[136,146].includes(id)?`<label>原表周跑量档位<select id="band">${opt(weeklyMileage,band)}</select></label>`:''}
  ${[136,146,158,161,167].includes(id)?`<label>最高周跑量 P（公里）<input id="peak" type="number" min="1" max="500" value="${peak}"></label>`:''}
@@ -144,8 +147,8 @@ function renderWeek(){
  $('#done').onchange=e=>{done[key+'-'+raceDay+'-'+at]=e.target.checked;save();renderWeek()};
  $$('[data-week]').forEach(el=>el.onclick=()=>setWeek(+el.dataset.week));
  for(const [sel,n] of [['lastWeek',-1],['nextWeek',1]])$('[data-act="'+sel+'"]').onclick=()=>setWeek(at+n);
- const selected=$('.weeks .active'),parent=selected.parentNode;
- parent.scrollLeft=selected.offsetLeft-(parent.clientWidth-selected.offsetWidth)/2;
+ const selected=$('.weeks.bars .active');
+ if(selected)selected.parentNode.scrollLeft=selected.offsetLeft-(selected.parentNode.clientWidth-selected.offsetWidth)/2;
 }
 function setWeek(i){
  const p=planState;if(i<0||i>=p.count)return;

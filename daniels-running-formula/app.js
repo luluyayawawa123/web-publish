@@ -274,7 +274,7 @@ function drawView(){
 }
 function charts(){
  return `<div class="wrap page">${heading('FIGURES & TABLES','图表库','按章节查阅 '+figs.length+' 组图表，点击图片可放大、旋转或翻页。')}
- <div class="filters"><select id="chapterSel" aria-label="章节"><option value="">全部章节</option>${[...new Set(figs.map(b=>b.i))].map(i=>`<option value="${i}">${label(i)} · ${BOOK[i].title}</option>`).join('')}</select>
+ <div class="filters"><select id="chapterSel" aria-label="章节"><option value="">全部章节</option>${[...new Set(figs.map(b=>b.i))].map(i=>`<option value="${i}">${label(i)}·${BOOK[i].title}</option>`).join('')}</select>
  <select id="kindSel" aria-label="图表类型"><option value="">全部类型</option><option>图</option><option>表</option></select>
  <input type="search" id="figQuery" placeholder="搜索图表编号或标题"></div><div class="gallery"></div></div>`;
 }
@@ -320,10 +320,6 @@ function navigate(){
  if(current==='tools'&&arg!=='pace')bindTool(arg);
  if(current==='tools')updateMemoryNote(arg);
  if(current==='plans')bindPlans();
- for(const tab of $$('.tabs .active,.plan-nav .active')){
-   const container=tab.parentNode;
-   if(container.scrollWidth>container.clientWidth)container.scrollLeft=tab.getBoundingClientRect().left-container.getBoundingClientRect().left-24;
- }
  main.focus({preventScroll:true});
  const el=article!=null?document.getElementById(anchor):null;
  window.scrollTo(0,0);
@@ -360,9 +356,8 @@ document.addEventListener('click',e=>{
  const d=el.dataset;
  if(d.act&&acts[d.act])acts[d.act](el);
  if(d.group!=null){
-  const offset=$('.directory .tabs').scrollLeft;
   $('.directory').outerHTML=directory(current==='home',+d.group);
-  $('.directory .tabs').scrollLeft=offset
+  $('.directory .tabs .active').focus({preventScroll:true});
  }
  if(d.fig)view(d.fig,+d.page||0);
  if(d.term){$('#query').value=d.term;$('#query').oninput()}

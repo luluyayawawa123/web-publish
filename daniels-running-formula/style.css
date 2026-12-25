@@ -98,15 +98,15 @@ label input,label select{margin-top:6px;font-variant-numeric:tabular-nums}
 .directory.wrap{margin-top:44px}
 .directory h2,.heading h1{font-family:Poster,"Microsoft YaHei",sans-serif;font-weight:900;font-size:30px}
 .more{display:inline-flex;gap:6px;font-weight:500;font-size:14px}
-.tabs{margin:20px 0 23px;gap:8px;overflow:auto;scrollbar-width:none;padding:3px 0}
-.tabs a,.tabs button,.tags button{display:block;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:50px;font-weight:500;padding:8px 18px;font-size:14px;white-space:nowrap}
+.tabs{margin:20px 0 23px;gap:8px;flex-wrap:wrap;align-items:stretch;padding:3px 0}
+.tabs a,.tabs button,.tags button{display:flex;align-items:center;justify-content:center;text-align:center;flex:none;max-width:100%;min-height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:50px;font-weight:500;padding:8px 18px;font-size:14px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
 .tabs .active,.tabs .active:hover{background:var(--carbon);color:var(--solar);border-color:var(--carbon)}
 .tabs :is(button,a):hover,.tags button:hover{border-color:var(--accent);color:var(--accent)}
 .chapter-list{border-top:1px solid var(--line)}
 .chapter{display:grid;grid-template-columns:65px 1fr auto auto;gap:20px;padding:24px 0;border-bottom:1px solid var(--line);align-items:center}
 .num{color:var(--ink);font:600 40px/1 Num;transform:skewX(-7deg);background:linear-gradient(transparent 74%,var(--solar) 74%);width:fit-content;padding:0 4px}
 .chapter-name{font-size:20px;font-weight:700}
-.mini-links{display:flex;flex-wrap:wrap;gap:4px 20px;color:var(--muted);font-size:14px}
+.mini-links{display:flex;flex-wrap:wrap;gap:4px 20px;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
 .mini-links:not(:empty){margin-top:6px}
 .page{padding-top:42px}
 .heading{margin-bottom:29px}
@@ -130,7 +130,7 @@ aside{padding:30px 0}
 .toc-line a.toc-sub{color:var(--muted);font-size:13px;padding-left:30px}
 .toc-line a.toc-sub.active,.toc-line a.toc-sub:hover{color:var(--accent)}
 .paper{min-width:0}
-.reader-bar{height:58px;border-bottom:1px solid var(--line);z-index:3}
+.reader-bar{min-height:58px;border-bottom:1px solid var(--line);z-index:3}
 .reader-bar [data-act=font]{font:bold 18px Georgia;padding:5px}
 article{font:var(--font)/1.98 "PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
 article h1{font-size:1.96em;margin:35px 0 24px}
@@ -179,6 +179,7 @@ mark{background:var(--solar);color:var(--carbon)}
 #toast.on{opacity:1}
 .filters{gap:12px;margin-bottom:24px}
 .filters select{width:auto;max-width:43%}
+.filters #chapterSel{flex-shrink:0}
 .gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .tile{overflow:hidden}
 .tile button{display:flex;align-items:center;position:relative;width:100%;height:230px;background:#fff;overflow:hidden;border-bottom:1px solid var(--line);padding:12px;cursor:zoom-in}
@@ -226,7 +227,8 @@ td,th{padding:15px 12px;border-bottom:1px solid var(--line)}
 .warning,#feedback.error{color:#971935!important}
 .plan-grid{display:grid;grid-template-columns:240px 1fr;align-items:start;gap:26px}
 .plan-nav{display:flex;flex-direction:column;gap:5px}
-.plan-nav a{border-radius:9px;padding:13px 17px;display:flex;align-items:center;justify-content:space-between;gap:10px;white-space:nowrap;font-size:15px}
+.plan-nav a{border-radius:9px;padding:13px 17px;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;overflow-wrap:anywhere;font-size:15px}
+.plan-volume{display:block;font-size:13px;font-weight:400}
 .plan-nav a.active{background:var(--solar);font-weight:700;color:var(--carbon)}
 .plan-nav a.active small{color:inherit}
 .plan-nav a:not(.active):hover{background:var(--tint)}
@@ -235,6 +237,7 @@ td,th{padding:15px 12px;border-bottom:1px solid var(--line)}
 .week-label{margin:32px 0 16px}
 .weeks{display:flex;gap:6px;position:relative;overflow-x:auto;align-items:end;padding-bottom:12px;scrollbar-width:thin}
 .weeks button{flex:1;min-width:32px;padding:6px 0;font:bold 14px/1.6 Arial;background:var(--soft);border-radius:5px}
+.weeks:not(.bars){display:grid;grid-template-columns:repeat(auto-fit,minmax(32px,1fr))}
 .weeks button.active{background:var(--solar);color:var(--ink)}
 .bars button,.bars button.active{background:transparent;font-size:13px;min-width:24px;display:flex;flex-direction:column;gap:5px;align-items:center;color:var(--muted)}
 .bars button.active{color:var(--accent)}
@@ -274,8 +277,11 @@ td,th{padding:15px 12px;border-bottom:1px solid var(--line)}
  .hero h1{font-size:6.3vw}.hero{background-position:right center;background-size:85% auto}.hero p{font-size:14px}.hero>.wrap{padding-block:38px 40px}
  .hero .eyebrow{font-size:14px}.primary,.secondary{height:44px;padding:0 19px}
  .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
- .plan-grid{display:block}.plan-nav{flex-direction:row;overflow:auto;margin:0 0 15px;scrollbar-width:thin}
- .plan-nav a{padding:10px 14px}.plan-nav small{display:none}
+ .tools-head+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .plan-grid{display:block}.plan-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:0 0 15px}
+ .plan-nav[data-plan=marathon]{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .plan-nav a{padding:9px 8px;min-height:42px;justify-content:center;text-align:center}
+ .plan-nav small,.plan-nav svg{display:none}
 }
 @media(max-width:840px){
  :root{--header:60px}
@@ -286,6 +292,10 @@ td,th{padding:15px 12px;border-bottom:1px solid var(--line)}
  .hero h1{font-size:7vw}.hero p{gap:9px;font-size:13px}
  .buttons{gap:10px;margin-top:20px}.buttons a{padding:0 15px;font-size:14px;gap:7px}.buttons .primary svg:last-child{display:none}
  .paces small{display:block;margin-left:0}.detail{padding:23px}
+ .tabs a,.tabs button{padding-inline:12px}
+ .filters{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px}
+ .filters select{max-width:100%;width:100%}
+ #chapterSel{grid-column:1/-1}
  .chapter{gap:12px;grid-template-columns:38px minmax(0,1fr) auto}
  .chapter small{display:none}
  .chapter-name{font-size:18px}
@@ -312,21 +322,32 @@ td,th{padding:15px 12px;border-bottom:1px solid var(--line)}
  .paces a{grid-column:span 2}.paces a:nth-child(-n+2){grid-column:span 3}
  .paces strong{font-size:25px}.paces span{font-size:12px;gap:4px}.paces small{display:inline;font-size:11px;margin-left:3px}.paces a:nth-child(n+3) small{display:block}
  #paceResult{padding-top:14px}.score strong{font-size:29px}.score{gap:6px;font-size:15px}.segments button{padding:0 9px}.directory.wrap{margin-top:28px}
- .directory h2{font-size:25px}.tabs{margin:12px 0 16px;gap:6px}.tabs a,.tabs button{padding:7px 13px;font-size:13px}
- .line{gap:9px;flex-wrap:wrap}.chapter{gap:9px;grid-template-columns:32px 1fr auto;padding-block:18px}
- .mini-links{margin-right:-26px}.heading h1{font-size:34px}.page{padding-top:27px}.heading{margin-bottom:18px}.heading p{font-size:14px}
- .gallery{grid-template-columns:1fr}.filters{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px}.filters select{max-width:100%;width:100%}.filters input{grid-column:span 2}
+ .directory h2{font-size:25px}
+ .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 16px;gap:7px 6px}
+ .tabs a,.tabs button{padding:7px 4px;font-size:13px}
+ .directory:not(.wrap) .tabs{grid-template-columns:repeat(12,minmax(0,1fr))}
+ .directory:not(.wrap) .tabs button{grid-column:span 3}
+ .directory:not(.wrap) .tabs button:nth-child(-n+3){grid-column:span 4}
+ .tools-head+.tabs{grid-template-columns:1.2fr repeat(3,minmax(0,1fr))}
+ .line{gap:9px;flex-wrap:wrap}.chapter{gap:9px;grid-template-columns:32px minmax(0,1fr) auto;padding-block:18px}
+ .heading h1{font-size:34px}.page{padding-top:27px}.heading{margin-bottom:18px}.heading p{font-size:14px}
+ .gallery{grid-template-columns:1fr}
  .tile button{height:210px}.modal-title,.modal-body{padding:13px 16px}.modal-title h2{font-size:16px}
- .reader-bar{gap:6px;height:51px}.reader-bar .more{font-size:13px}.reader-bar .actions{gap:10px}
+ .reader-bar{gap:6px;min-height:51px}.reader-bar .more{font-size:13px}.reader-bar .actions{gap:10px}
  article h1{font-size:1.62em}article h2{font-size:1.34em}article p{line-height:1.88}figcaption{font-size:13px;flex-wrap:wrap}
  .viewbar{gap:4px}.viewbar .icon{width:32px}.neighbors{font-size:14px}
  .detail h2,h2{font-size:19px}.metrics{grid-template-columns:1fr 1fr;padding:15px;margin:15px 0;gap:13px}
  .metrics strong{font-size:27px}.range{font-size:14px;gap:9px}.splits,.stress{grid-template-columns:1fr 1fr;gap:8px}.splits button{padding:8px;font-size:12px;flex-wrap:wrap;gap:4px}
- .splits b{font-size:20px}.detail .more{font-size:13px}.plan-nav a{font-size:14px;padding:9px 11px}
+ .splits b{font-size:20px}.detail .more{font-size:13px}.plan-nav a{font-size:14px;padding:8px 4px;line-height:1.45}
  .week-image{min-width:410px}.week-crops{padding:5px}.target{font-size:13px;padding:10px}.target b{font-size:16px}
  footer .wrap{gap:10px 19px}footer span{width:100%}footer{margin-top:38px}
 }
-@media(max-width:374px){.pace,.detail{padding:14px}.calculate{padding-inline:10px}.paces small{display:block}.hero p{font-size:11px}.score{font-size:14px}.score strong{font-size:26px}.segments button{padding:0 6px}.wrap{width:92%}#record{font-size:14px}}
+@media(max-width:374px){
+ .pace,.detail{padding:14px}.calculate{padding-inline:10px}.paces small{display:block}.hero p{font-size:11px}.score{font-size:14px}.score strong{font-size:26px}.segments button{padding:0 6px}.wrap{width:92%}#record{font-size:14px}
+ #calc{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto}
+ #chapterSel{font-size:14px;padding-inline:8px 23px;background-position:right 6px center}
+ .plan-nav[data-plan=marathon]{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media print{header,footer,aside,.reader-bar,.plan-nav,.tabs,.neighbors,.art,.icon,.zoomable span,.table-label button{display:none!important}.reader,.plan-grid{display:block}.wrap{width:100%}.panel{box-shadow:none}article{font-size:12pt}figure,table{break-inside:avoid}}
 .score svg{color:var(--muted);margin-left:-5px}
 .heatmap{position:relative;max-height:65vh}
