@@ -63,14 +63,14 @@ async function readPart(part, index, verified, total, signal, onProgress) {
 
 export async function downloadParts(input, {manifestUrl, signal, saveHandle = null, onProgress = () => {}, attempts = 2} = {}) {
   const manifest = validateManifest(input, manifestUrl);
-  if (!crypto.subtle) throw new Error('浏览器不支持下载校验，请使用 ZIP 镜像。');
+  if (!crypto.subtle) throw new Error('浏览器不支持下载校验，请使用更新的 Chrome 或 Edge 重试。');
   let writer = null;
   let temporary = null;
   const buffers = [];
   let verified = 0;
   try {
     checkAbort(signal);
-    if (!saveHandle && !navigator.storage?.getDirectory && manifest.bytes > 256 * 1048576) throw new Error('此浏览器不支持大文件合并保存，请使用 ZIP 镜像下载。');
+    if (!saveHandle && !navigator.storage?.getDirectory && manifest.bytes > 256 * 1048576) throw new Error('此浏览器不支持大文件合并保存，请使用更新的 Chrome 或 Edge 重试。');
     if (saveHandle) writer = await saveHandle.createWritable();
     else if (navigator.storage?.getDirectory) {
       const root = await navigator.storage.getDirectory();
@@ -136,15 +136,15 @@ async function init() {
   const manifestUrl = new URL(config.manifestUrl, location.href).href;
   try {
     const response = await fetch(manifestUrl, {cache: 'no-store'});
-    if (!response.ok) throw new Error('下载清单暂时无法读取，请稍后刷新或使用 ZIP 镜像。');
-    if (!crypto.subtle || !/^[a-f0-9]{64}$/i.test(config.manifestSHA256 || '')) throw new Error('下载清单缺少固定校验信息，请刷新或使用 ZIP 镜像。');
+    if (!response.ok) throw new Error('下载清单暂时无法读取，请稍后刷新页面重试。');
+    if (!crypto.subtle || !/^[a-f0-9]{64}$/i.test(config.manifestSHA256 || '')) throw new Error('下载校验不可用，请刷新页面，或使用更新的 Chrome 或 Edge 重试。');
     const rawManifest = await response.arrayBuffer();
     if (hex(await crypto.subtle.digest('SHA-256', rawManifest)) !== config.manifestSHA256.toLowerCase()) throw new Error('下载清单校验失败，请刷新页面后重试。');
     manifest = validateManifest(JSON.parse(new TextDecoder().decode(rawManifest)), manifestUrl);
     if (config.version && config.version !== manifest.version) throw new Error('下载版本信息不一致，请刷新页面。');
     button.disabled = false;
-    button.textContent = `下载 V${manifest.version} · 7z · ${(manifest.bytes / 1000000).toFixed(1)} MB`;
-    status.textContent = '点击后自动下载并合并为一个 7z 文件。';
+    button.textContent = `国内下载 · V${manifest.version} · 7z · ${(manifest.bytes / 1000000).toFixed(1)} MB`;
+    status.textContent = '本站下载，自动合并为一个 7z 文件。下载期间请保持页面打开。';
   } catch (error) {
     status.textContent = error.message;
     status.dataset.state = 'error';
@@ -192,11 +192,11 @@ async function init() {
     } catch (error) {
       const cancelled = controller.signal.aborted || error.name === 'AbortError';
       const storageError = ['QuotaExceededError', 'NotReadableError', 'SecurityError'].includes(error.name);
-      status.textContent = cancelled ? '已取消。可以重新下载。' : storageError ? '浏览器临时空间不足或不可用，请使用 ZIP 镜像下载。' : error.message;
+      status.textContent = cancelled ? '已取消。可以重新下载。' : storageError ? '浏览器临时空间不足或不可用，请释放磁盘空间后重试，或换用更新的 Chrome 或 Edge。' : error.message;
       status.dataset.state = cancelled ? 'cancelled' : 'error';
     } finally {
       button.disabled = false;
-      button.textContent = '重新下载 · 7z';
+      button.textContent = '重新下载（本站 7z）';
       cancel.hidden = true;
       controller = null;
     }
