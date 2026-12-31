@@ -16,9 +16,11 @@ Windows 用户优先推荐高清版：同一安装包已包含高清与原版美
 
 介绍文章先讲玩法与移植版内容，下载入口集中在下方四个平台栏目。Windows 高清版及双美术模式只在 Windows 栏目说明，不在文章上方重复增加推荐框或下载按钮。
 
-所有相关页面底部采用相同文字和顺序：返回总导航、游戏介绍、Windows 高清版（推荐）、Windows 普通版、安卓版、Mac 版、PSP 版。文章和下载页顶部统一使用“返回总导航”，下载页同时提供返回“游戏介绍”的链接。
+一级首页只列二级专题，每个入口各出现一次。跑步书架指向 `running-books.html`，节奏天国指向介绍文章。首页不放任何三级下载链接，也不加载游戏导航样式。首页内容与样式分别维护在 `index.html` 和 `home.css`。
 
-导航的唯一维护位置为 `scripts/rhythm-tengoku-navigation.cjs`；样式在 `rhythm-tengoku-navigation.css`。运行 `node scripts/rhythm-tengoku-navigation.cjs`，同步生成七个页面的静态导航。浏览器无需执行脚本。重复运行不会产生重复导航；手工更新正文、截图和下载信息不受影响。
+游戏介绍文章和五个下载页的底部导航顺序一致，依次为返回总导航、游戏介绍、Windows 高清版（推荐）、Windows 普通版、安卓版、Mac 版、PSP 版。文章和下载页顶部统一使用“返回总导航”，下载页同时提供返回“游戏介绍”的链接。
+
+游戏导航的唯一维护位置为 `scripts/rhythm-tengoku-navigation.cjs`；样式在 `rhythm-tengoku-navigation.css`。运行 `node scripts/rhythm-tengoku-navigation.cjs`，同步生成这六个页面的静态导航。首页仅作为“返回总导航”的目标，生成器跳过首页。浏览器无需执行脚本。重复运行不会产生重复导航；手工更新正文、截图和下载信息不受影响。
 
 Windows 高清页的游戏工程生成器也调用同一个导航模块，避免重新生成页面后恢复旧名称或顺序。下载按钮、版本号、各平台安装包与校验文件不属于导航生成范围。高清版仍使用 GitHub Release 原始下载及现有国内备用入口，不恢复 Pages 安装包托管。
 

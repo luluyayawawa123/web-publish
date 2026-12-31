@@ -24,6 +24,7 @@ function anchor(from, to, current = false) {
   return `<a href="${escape(relativeLink(from, to))}" data-rt-page="${to.id}"${current ? ' aria-current="page"' : ''}>${to.label}</a>`;
 }
 function footerNav(page) {
+  if (page.id === 'home') return '';
   return `<!-- rhythm-navigation:footer -->\n<nav class="rt-footer-nav" aria-label="节奏天国导航">${pages.map(p => anchor(page, p, p.id === page.id)).join('\n')}</nav>\n<!-- /rhythm-navigation:footer -->`;
 }
 function breadcrumbs(page) {
@@ -36,28 +37,25 @@ function breadcrumbs(page) {
 function applyNavigation(html, file) {
   const page = pages.find(p => p.file === file);
   assert(page, `Unknown page: ${file}`);
+  // Home is a link target only. Its project list has no game-specific navigation.
+  if (page.id === 'home') return html;
   const newline = html.includes('\r\n') ? '\r\n' : '\n';
   const style = `<link rel="stylesheet" href="${path.posix.dirname(file) === '.' ? '' : '../'}rhythm-tengoku-navigation.css">`;
   if (!/<link\b[^>]*href="(?:\.\.\/)?rhythm-tengoku-navigation\.css"[^>]*>/.test(html)) html = html.replace('</head>', `${style}${newline}</head>`);
 
-  if (page.id !== 'home') {
-    const block = breadcrumbs(page).replaceAll('\n', newline);
-    const marker = /<!-- rhythm-navigation:breadcrumbs -->[\s\S]*?<!-- \/rhythm-navigation:breadcrumbs -->/;
-    if (marker.test(html)) html = html.replace(marker, () => block);
-    else if (/<nav class="(?:breadcrumb|crumbs)"[^>]*>[\s\S]*?<\/nav>/.test(html)) html = html.replace(/<nav class="(?:breadcrumb|crumbs)"[^>]*>[\s\S]*?<\/nav>/, () => block);
-    else {
-      assert(/<body>\s*<main>/.test(html), `Main element missing: ${file}`);
-      html = html.replace(/(<body>\s*<main>)/, `$1${newline}${block}`);
-    }
+  const block = breadcrumbs(page).replaceAll('\n', newline);
+  const breadcrumbMarker = /<!-- rhythm-navigation:breadcrumbs -->[\s\S]*?<!-- \/rhythm-navigation:breadcrumbs -->/;
+  if (breadcrumbMarker.test(html)) html = html.replace(breadcrumbMarker, () => block);
+  else if (/<nav class="(?:breadcrumb|crumbs)"[^>]*>[\s\S]*?<\/nav>/.test(html)) html = html.replace(/<nav class="(?:breadcrumb|crumbs)"[^>]*>[\s\S]*?<\/nav>/, () => block);
+  else {
+    assert(/<body>\s*<main>/.test(html), `Main element missing: ${file}`);
+    html = html.replace(/(<body>\s*<main>)/, `$1${newline}${block}`);
   }
 
   const navigation = footerNav(page).replaceAll('\n', newline);
   const marker = /<!-- rhythm-navigation:footer -->[\s\S]*?<!-- \/rhythm-navigation:footer -->/;
   if (marker.test(html)) html = html.replace(marker, () => navigation);
-  else if (page.id === 'home') {
-    assert(/<nav class="game-links"[\s\S]*?<\/nav>/.test(html));
-    html = html.replace(/<nav class="game-links"[\s\S]*?<\/nav>/, () => navigation);
-  } else {
+  else {
     const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0];
     assert(footer, `Footer missing: ${file}`);
     let next;
