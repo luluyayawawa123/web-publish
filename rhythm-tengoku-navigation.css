@@ -1,0 +1,16 @@
+/* Shared by the home page, game introduction and five download pages. */
+.rt-breadcrumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 24px;font:14px/1.6 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.rt-breadcrumbs a{display:inline-flex;align-items:center;min-height:36px;color:#3c4b8f;text-decoration:underline;text-underline-offset:3px}
+.rt-breadcrumbs [aria-current=page]{color:#596572}
+.rt-separator{color:#89939e}
+.rt-footer-nav,footer .rt-footer-nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px;font:14px/1.5 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.rt-footer-nav a{display:inline-flex;align-items:center;min-height:40px;max-width:100%;padding:8px 12px;border:1px solid #d8dee4;border-radius:7px;background:#fff;color:#34497b;text-decoration:none;overflow-wrap:anywhere}
+.rt-footer-nav a:hover{background:#edf2fa;border-color:#98a8c1}
+.rt-footer-nav a[data-rt-page=hd]{font-weight:700;color:#514097;background:#f0ecff;border-color:#c1b5e7}
+.rt-footer-nav a[aria-current=page]{box-shadow:inset 0 0 0 1px #8994aa}
+.rt-footer-nav a:focus-visible,.rt-breadcrumbs a:focus-visible{outline:3px solid #0969da;outline-offset:3px}
+.rt-footer{display:block}
+.rt-recommendation{margin:20px 0;padding:18px 20px;border:2px solid #6251ba;border-radius:9px;background:#f4f1ff;font-size:16px}
+.rt-recommendation p{margin:8px 0}.rt-recommendation a{color:#514097;font-weight:700}
+.footer .rt-footer-nav{justify-content:center}
+@media(max-width:420px){.rt-footer-nav a{padding:8px 10px}.rt-breadcrumbs{gap:4px 9px}}
