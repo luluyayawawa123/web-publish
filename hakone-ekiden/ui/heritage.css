@@ -1,0 +1,50 @@
+.archive-quick,.trend-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.archive-quick{margin:0 0 38px}
+.archive-quick .more{padding:10px 16px;background:#fff;border-radius:7px;border:1px solid var(--line)}
+.year-notes{margin:18px 0;background:#fff6e9;border:1px solid #e9d6be;border-radius:10px;color:#564329;padding:12px 20px;font-size:14px}
+.year-notes summary{cursor:pointer;font-weight:700}
+.year-notes>div{border-top:1px solid #eadac6;padding:12px 0;margin-top:10px}
+.year-notes a,.historic-name,.race-trend a:not(.race-bars a){color:var(--red);font-weight:600}
+.year-notes p{margin:5px 0;line-height:1.75}
+.race-trend{margin:42px auto 18px}
+.race-trend .section-title{padding-top:0;margin-bottom:16px}
+.trend-controls{gap:10px;flex-wrap:nowrap}
+.trend-controls select,.archive-nav select{background:#fff;border:1px solid var(--line);padding:10px 14px;border-radius:6px;font-size:15px;color:var(--ink);font-weight:600;min-width:0}
+.trend-controls select{width:220px}
+#trend-chart>p{font-size:15px;margin:15px 0;line-height:1.8}
+.race-bars{display:grid;border-radius:12px;border:1px solid var(--line);background:white;padding:9px 20px}
+.race-bars a{display:grid;grid-template-columns:44px minmax(0,1fr) 120px;align-items:center;gap:20px;min-height:38px;font-size:14px;font-variant-numeric:tabular-nums}
+.race-bars a:hover,.race-bars a:focus-visible{background:var(--muted)}
+.race-bars a:nth-of-type(5){border-bottom:1px dashed #abbabe}
+.race-bars strong{text-align:right}
+.race-bars i{position:relative;display:block;height:100%;background:linear-gradient(90deg,transparent calc(50% - .7px),#8e9da4 50%,transparent calc(50% + .7px))}
+.race-bars b{position:absolute;top:30%;bottom:30%;display:block}
+.race-bars .ahead{right:50%;background:#117573;border-radius:3px 0 0 3px}
+.race-bars .behind{left:50%;background:#d74c30;border-radius:0 3px 3px 0}
+.past-splits a:hover,.race-trend p a:hover,.historic-name:hover{text-decoration:underline}
+#past-records .outline{margin-top:16px}
+#past-records .footnote a{display:inline-block;margin:4px 0;font-size:14px}
+#past-form{max-width:660px}
+#past-form label{flex:1}
+#past-form button{min-width:70px}
+.archive .refs a{max-width:100%}
+.archive .memory-related{margin:18px 0 28px}
+.passing-order{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.passing-order button{background:white;font-size:14px;color:var(--ink);padding:8px 13px;border:1px solid var(--line);border-radius:6px}
+.passing-order button[aria-pressed="true"]{color:#fff;background:var(--ink);border-color:var(--ink)}
+#past-records .past-splits small{display:block;font-weight:400;font-size:.91em;margin-top:5px}
+#past-records .past-splits th,#past-records .past-splits td{padding-inline:10px}
+@media(max-width:680px){
+  .archive-quick{gap:6px;margin:0 0 24px}
+  .archive-quick .more{font-size:13px;padding:8px 10px}
+  .trend-controls select{flex:1;width:0;padding:9px 4px;font-size:13px}
+  .race-bars{padding:8px 10px}
+  .race-bars a{grid-template-columns:34px minmax(0,1fr) 90px;gap:6px;font-size:12px;min-height:37px}
+  #trend-chart>p,.year-notes{font-size:13px}
+  .year-notes{padding:10px 14px}
+  #past-form{display:flex;flex-flow:row nowrap;gap:6px}
+  #past-form input,#past-form label{min-width:0}
+  .past-splits td,.past-splits th{padding:11px 8px;font-size:13px}
+  #past-records .past-splits th,#past-records .past-splits td{padding-inline:5px;white-space:normal;max-width:28vw;min-width:4em;font-size:12px;word-break:break-word}
+  #past-records .past-splits td:last-child{white-space:nowrap;font-weight:700}
+}

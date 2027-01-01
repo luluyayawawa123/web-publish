@@ -1,0 +1,31 @@
+.meet-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0 28px}
+.meet-picks a{display:grid;gap:7px;align-content:start;box-shadow:inset 3px 0 0 var(--red);padding:5px 0 5px 16px;line-height:1.5}
+.meet-picks a:nth-child(2){box-shadow:inset 3px 0 0 #246b73}
+.meet-picks a:nth-child(3){box-shadow:inset 3px 0 0 var(--ink)}
+.meet-picks a b{font-size:17px;font-variant-numeric:tabular-nums}
+.meet-picks a small{color:var(--dim);display:flex;align-items:center;gap:8px}
+.meet-picks a:hover b{color:var(--red)}
+.meet-fields{display:flex;gap:10px;margin:18px 0 12px}
+.meet-fields label,.meet-fields select{background:#fff;border:1px solid var(--line);border-radius:7px;padding:10px 13px;min-width:0;font-size:14px;color:var(--ink)}
+.meet-fields label{flex:1;display:flex;align-items:center;gap:12px}
+.meet-fields input{border:0;background:none;color:var(--ink);flex:1;min-width:0;font:inherit}
+.meet-fields input:focus{outline:none}
+.meet-fields label:focus-within{outline:2px solid var(--red)}
+.season-list summary b small{display:inline-block;vertical-align:middle;border-radius:4px;background:#ffecdf;color:#9c3213;padding:2px 6px;margin-left:10px;font-weight:500;font-size:12px}
+.season-list .table-wrap td{font-variant-numeric:tabular-nums}
+#meet-results .outline{margin:16px 0}
+.event-overview small{display:block;margin-top:6px;color:var(--dim)}
+@media(max-width:780px){
+  .meet-fields{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .meet-fields label{grid-column:1/-1}
+  .meet-fields select{font-size:13px;padding:10px 5px}
+  .meet-picks{grid-template-columns:1fr;gap:12px;margin:22px 0}
+  .meet-picks a{display:flex;padding:4px 0 4px 9px;line-height:1.55;align-items:center;justify-content:space-between;gap:8px}
+  .meet-picks a b{font-size:14px;letter-spacing:-.03em}
+  .meet-picks a small{font-size:12px;gap:3px;text-align:right}
+  .season-list summary b small{display:block;margin:4px 0 0;width:max-content;max-width:100%;padding-block:0}
+  .season-list summary em{font-size:18px}
+  .season-list summary b{min-width:0;line-height:1.55}
+  .season-list summary strong{white-space:nowrap}
+  .season-list summary>.icon{flex:none}
+}

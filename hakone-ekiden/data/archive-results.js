@@ -1446,7 +1446,7 @@ window.HAKONE_ARCHIVE_RESULTS = {
     { team: "立教大学", jp: "立教大学", rank: 6, time: "13:33:16", outRank: 9, out: "6:54:36", backRank: 5, back: "6:38:40" },
     { team: "神奈川大学", jp: "神奈川大学", rank: 7, time: "13:53:24", outRank: 8, out: "6:53:35", backRank: 7, back: "6:59:49" },
     { team: "日本体育大学", jp: "日本体育大学", rank: 8, time: "13:54:04", outRank: 7, out: "6:49:02", backRank: 8, back: "7:05:02" },
-    { team: "东京农业大学", jp: "東京農業大学", rank: 9, time: "13:55:17", outRank: 6, out: "6:47:51", backRank: 9, back: "7:07:26" },
+    { team: "东京农业大学", jp: "東京農業大学", rank: 9, time: "13:55:17", outRank: 6, out: "6:47:51", backRank: 9, back: "7:07:26", note:"东京农大在大会新旧总表和《日刊体育》中均列第九。《月刊陆上竞技》的附表则写取消资格，横滨国大、东洋的排名也随之不同。未查到当届书面裁决，本表按大会现行记录列示。", noteStory:"h27-aoki" },
     { team: "横滨国立大学", jp: "横浜国立大学", rank: 10, time: "14:25:22", outRank: 10, out: "7:02:37", backRank: 10, back: "7:22:45" },
     { team: "东洋大学", jp: "東洋大学", rank: 11, time: "15:09:29", outRank: 11, out: "7:03:03", backRank: 11, back: "8:06:26" }
   ],
