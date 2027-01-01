@@ -38,6 +38,7 @@ window.HAKONE_RETRO_PHOTOS = {
   },
   "nishizawa-finish": {
     "file": "nishizawa-99.jpg",
+    "work": "Hakone Ekiden 2023 · 局部",
     "size": [500,797],
     "caption": "第 99 回十区，顺天堂大学的西泽侑真向终点跑去。",
     "author": "Dick Thomas Johnson",

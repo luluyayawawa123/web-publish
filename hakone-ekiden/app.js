@@ -149,6 +149,8 @@
       <a href="#inside">${icon('flame',18)} 跑道之外 · ${voiceCount} 则问答 ${icon('right',15)}</a>
     </div>
   </aside>`;
+  const rosterMedia=window.createRosterMedia({esc,external,icon});
+  const firstRace=window.createFirstRace({course,more,icon,esc,external});
   const hero = ()=>`<section class="hero" aria-label="第 103 回箱根驿传">
     <div class="wrap"><div class="hero-copy">
       <div class="eyebrow"><b>第 103 回</b><span>HAKONE EKIDEN</span></div>
@@ -172,7 +174,7 @@
       <div class="story-list">${items.slice(2).map((n,i)=>articleCard(n,i+2,true)).join('')}</div>
       ${home?`<a class="all-link" href="#news/${current}">查看${current?cats[current]:'全部资讯'}（${listByCat(current).length}）${icon('arrow',16)}</a>`:''}`;
   }
-  const homePage = ()=>`${hero()}<div class="wrap layout landing"><section class="news-feed">${newsSection(true)}</section>${sidebar()}</div>
+  const homePage = ()=>`${hero()}${firstRace.entrance(true)}<div class="wrap layout landing"><section class="news-feed">${newsSection(true)}</section>${sidebar()}</div>
     <section class="wrap home-course">${heading('十区间速览','COURSE',more('赛道解析','course'))}${miniCourse()}</section>
     <section class="wrap home-memory">${heading('史料回顾','RACE STORIES',more('按届次找故事','library/6'))}${library.memory.feature()}</section>
     ${galleryPreview()}`;
@@ -216,6 +218,7 @@
         <div class="meta"><b>${n.category}</b><i></i><time>${dayText(n.date)}</time>${check?`<i></i>${check.type}`:''}</div>
         <h1>${n.title}</h1><div class="article-actions">${saveBtn(articlePath(n),true)}<button data-action="share">${icon('link',17)}复制链接</button></div>
         <p class="lead">${n.summary}</p>
+        ${rosterMedia.article(n.id)}
         ${storyArt.body(n)}
           ${n.id==='cheer-map'?cheerLink():''}
         ${check?.note?notice(check.note):''}
@@ -328,7 +331,6 @@
   const inside = t=>playerStories.get(t);
   const voiceCount=[...playerStories.values()].flatMap(i=>i.snippets).filter(s=>s.kind==='问答').length;
   const photoSource=t=>t.sources.find(s=>s.url.includes('ntv.co.jp/hakone/team/'));
-  const ntvURL=r=>photoSource(r.team).url+'#:~:text='+encodeURIComponent(r.roman);
   const pbLabels={k5:'5000 米',k10:'10000 米',half:'半程马拉松'};
   const pace = (mark,km)=>{
     if(!mark||!km)return '—';
@@ -573,7 +575,8 @@
         <span>${r.year} 年级</span><span lang="ja">毕业校　${r.school}</span>
         ${r.leg?`<a href="#course/${r.leg}">报名 ${r.leg} 区 · ${course[r.leg-1].title} ${icon('arrow',15)}</a>`:'<span>报名替补</span>'}
       </div>
-      <div class="player-photos">${external({name:'日视选手照片（站外）',url:ntvURL(r)},'outline')}<small>日本电视台 · 在队伍页按罗马字查找</small>${photoLink(r)}</div>
+      ${rosterMedia.profile(runnerId(r))}
+      ${photoLink(r)}
       ${window.HAKONE_BIRTHDAYS[runnerId(r)]?`<div class="pull"><strong>赛日生日</strong><p>${esc(window.HAKONE_BIRTHDAYS[runnerId(r)])}</p>${more('查学联报名表与队员资料','read/entry/'+t.id)}</div>`:''}
       ${heading('个人最好成绩','PERSONAL BEST',more('对比选手',pairPath(pairFor(runnerId(r)))))}
       <div class="stat-grid thirds">${Object.keys(pbLabels).map((f,i)=>`<div>
@@ -753,6 +756,7 @@
   const cheerLink=t=>`<a class="cheer-link" href="#${cheerGuide.route(t)}">${t?'查'+t.short+'应援团在东京和芦之湖的位置':'按学校查 21 队应援位置 · 往路、复路和芦之湖'} ${icon('arrow',18)}</a>`;
   const guidePage=()=>`<div class="wrap guide-page">
     ${intro('观赛指南','RACE GUIDE','2027 年 1 月 2 日至 3 日 · '+zone(),zonePicker())}
+    ${firstRace.entrance()}
     <div class="guide-actions">${link(sources.tver,'primary')}${link(sources.ntv,'outline')}<a class="outline" href="./hakone-2027.ics" download>${icon('download',16)} 下载两日赛历</a></div>
     <p class="footnote">日本电视台往路 ${time('06:45')}–${time('14:05')}，复路 ${time('06:45')}–${time('14:18')}。TVer 网络直播面向日本境内观众。${link(sources.watch)}</p>
     <div class="schedules">${schedule(1)}${schedule(2)}</div>
@@ -921,7 +925,7 @@
   const archiveUI=window.createRecords({teams,course,champions,icon,more,link,external,heading,intro,notice,empty,esc,norm,teamDot,runnerId,runners,runnerLink,pace,
     chronicle:(ed,leg)=>library.memory.moreFor(library.list,ed,leg),picture:key=>library.memory.picture(key),
     related:(term,rows)=>library.memory.related(library.list,term,rows)});
-  const library=window.createLibrary({icon,intro,saveBtn,external,esc,more,notice,empty,norm,course,teams,runners,runnerLink,runnerId,news,season,archiveUI,rosterTable,inside,photoSource,sources,entryNote,teamDot,edition});
+  const library=window.createLibrary({rosterMedia,icon,intro,saveBtn,external,esc,more,notice,empty,norm,course,teams,runners,runnerLink,runnerId,news,season,archiveUI,rosterTable,inside,photoSource,sources,entryNote,teamDot,edition});
   const passage=window.createPassage({archiveUI,esc,intro,more,notice,external,watchTables});
   const finder=$('#finder'), main=$('#content');
   let current='home', prev='', toastId;
@@ -947,7 +951,7 @@
     const runner=runners.find(r=>r.team===team&&r.index===validNum(num,16)-1);
     if(page==='news')state.newsCat=validNum(slug,cats.length-1);
     const views={home:homePage,news:newsPage,article:()=>story&&storyPage(story),teams:teamsPage,team:()=>team&&teamPage(team),runner:()=>runner&&runnerPage(runner),runners:runnersPage,compare:comparePage,
-      history:historyPage,library:()=>library.view(slug,num),read:()=>library.read(slug,num),archive:()=>archiveUI.view(slug,num),passage:()=>passage.view(slug,num),guide:()=>slug==='cheer'?cheerGuide.page(num):guidePage(),course:()=>coursePage(course[leg-1]),saved:savedPage,gallery:()=>galleryPage(slug,num),season:()=>seasonPage(slug,num),inside:()=>insidePage(slug),duel:()=>duelPage(slug,num)};
+      history:historyPage,library:()=>library.view(slug,num),read:()=>library.read(slug,num),archive:()=>archiveUI.view(slug,num),passage:()=>passage.view(slug,num),guide:()=>slug==='start'?firstRace.view():slug==='cheer'?cheerGuide.page(num):guidePage(),course:()=>coursePage(course[leg-1]),saved:savedPage,gallery:()=>galleryPage(slug,num),season:()=>seasonPage(slug,num),inside:()=>insidePage(slug),duel:()=>duelPage(slug,num)};
     const active=({article:'news',team:'teams',runner:'teams',runners:'teams',compare:'teams',season:'teams',gallery:'history',archive:'history',passage:'history',library:'library',read:'library',inside:'teams',duel:'teams'})[page]||page;
     const title=({article:story?.title,team:team?.name,runner:runner?.name,read:library.docs.get(slug)?.title,passage:'沿途计时 · 第 '+Number(slug||99)+' 回 '+Number((num||'1').split('-')[0])+' 区',library:library.title(slug),archive:slug==='find'?'历届选手检索':/^\d+$/.test(slug)?'第 '+slug+' 回'+(/^\d+$/.test(num)?' · '+num+' 区':'')+'成绩':'百届成绩库',compare:'队伍对比',season:'本季战绩',gallery:slug==='99'?'第 99 回首尾两棒':slug==='field'?'沿路看箱根':'五区实拍',course:`${leg} 区 · ${course[leg-1].title}`})[page]||pages[page];
     document.title=page==='home'?'箱根驿传 2027｜第103回赛事专题':(title||'内容未找到')+'｜箱根驿传 2027';
@@ -957,12 +961,15 @@
       const leg=l>=1&&l<=10&&Number.isInteger(l)?(number?'':'历届')+'一二三四五六七八九十'[l-1]+'区':'';
       document.title=['史料回顾',library.memory.pick(num)?.title,number,leg].filter(Boolean).join(' · ')+'｜箱根驿传 2027';
     }
-      if(page==='guide'&&slug==='cheer')document.title=(teams.find(t=>t.id===num)?.name||'21 队')+'应援团位置｜箱根驿传 2027';
+    if(page==='guide'&&slug==='start')document.title=firstRace.title+'｜箱根驿传 2027';
+    if(page==='guide'&&slug==='cheer')document.title=(teams.find(t=>t.id===num)?.name||'21 队')+'应援团位置｜箱根驿传 2027';
       if(page==='archive'&&slug==='school')document.title=(archiveUI.schools.label(num)||'校队')+'历届成绩｜箱根驿传 2027';
     if(page==='duel')document.title=pairFor(slug,num).map(r=>r.name).join(' vs ')+'｜箱根驿传 2027';
     closeUI();
     const savedY=window.scrollY;
     main.innerHTML=(Object.hasOwn(views,page)&&views[page]())||`<div class="wrap">${empty('没有找到这页','可从首页重新浏览。')}<a class="primary" href="#home">回到首页</a></div>`;
+    if(page==='guide'&&slug==='start')firstRace.bind(main);
+    rosterMedia.mount(main);
     $$('#navigation a,.saves-link').forEach(a=>a.hash==='#'+active?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
     updateClock();
     watchTables();
@@ -1040,6 +1047,7 @@
     glossary.forEach(([k,s],i)=>{if(norm(k+s+(i===4?'赛前换人':'' )).includes(term))add('guide/faq/'+(i+1),'指南',k)});
     window.HAKONE_SEASON.filter(e=>norm(e.name+'本季战绩前哨赛').includes(term)).forEach(e=>add('season/'+e.id,'战绩',e.name));
     if(/影集|照片|实拍|摄影|五区|5区/.test(term))add('gallery','影集','上届五区实拍');
+    if(/入门|是什么|新手|小白|初次|第一次看|怎么玩|怎么看|襷|规则|接力带|赛制|赛事介绍|怎么跑|驿传什么意思|^箱根驿传$/.test(term))add('guide/start','入门',firstRace.title);
     if(/应援|助威|加油|啦啦队|地标|现场/.test(term))add('guide/cheer','指南','按学校找 21 队应援团位置');
     if(/影集|照片|实拍|摄影|应援|啦啦队/.test(term))add('gallery/99','影集','第 99 回 · 首尾两棒与场边应援');
     if(/影集|照片|实拍|摄影|沿线|沿路/.test(term))add('gallery/field','影集','沿路看箱根 · 从大手町到芦之湖');
@@ -1120,6 +1128,14 @@
       return;
     }
     const d=target.dataset;
+      if(d.action==='forecast-sort'){
+        const head=target.closest('th'),table=target.closest('table'),body=table.tBodies[0];
+        for(const h of table.tHead.rows[0].cells)h.removeAttribute('aria-sort');
+        head.setAttribute('aria-sort','ascending');
+        const rank=row=>Number(row.cells[head.cellIndex].dataset.place)||11;
+        body.append(...Array.from(body.rows).sort((a,b)=>rank(a)-rank(b)));
+        return;
+      }
       if(d.action==='scene-view'){
         const wide=target.classList.toggle('scene-wide');
         const label=wide?'看'+target.closest('figure').dataset.person+'特写':'查看起跑全景';

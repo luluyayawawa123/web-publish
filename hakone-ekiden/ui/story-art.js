@@ -2,10 +2,11 @@
 window.createStoryArt=({esc,external,icon})=>{
   const art=window.HAKONE_STORY_ART,field=window.HAKONE_FIELD_PHOTOS;
   const data=n=>art[n.id]||n.art;
-  const getPhoto=o=>o.field?field[o.field]:o.photo==='flags'?window.HAKONE_FLAGS:window.HAKONE_GALLERY[o.photo];
+  const articlePhoto=n=>window.HAKONE_RETRO_PHOTOS[n.id]?.news?window.HAKONE_RETRO_PHOTOS[n.id]:getPhoto(data(n)||{});
+  const getPhoto=o=>o.retro?window.HAKONE_RETRO_PHOTOS[o.retro]:o.field?field[o.field]:o.photo==='flags'?window.HAKONE_FLAGS:window.HAKONE_GALLERY[o.photo];
   const caption=p=>p.caption||`第 ${p.edition} 回五区 · ${p.name}（${p.team}），${p.location}`;
   const url=p=>'./assets/gallery/'+p.file;
-  const source=p=>`${external({name:'摄影 · '+p.author,url:p.source})}　${external({name:p.label||'CC BY 4.0',url:p.license})}`;
+  const source=p=>`${external({name:(p.work||'摄影')+' · '+p.author,url:p.source})}　${external({name:p.label||'CC BY 4.0',url:p.license})}`;
   const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
   const line=(path,color='currentColor',w=2)=>`<path d="${path}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const dot=(x,y,r,color='currentColor')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
@@ -18,7 +19,12 @@ window.createStoryArt=({esc,external,icon})=>{
     const shirt=(x,y,color,sash)=>'<g transform="translate('+x+' '+y+')">'+shape('M0 0l8-3q6 13 13 0l8 3q-3 14 5 17l-1 32h-38l-1-32q9-3 6-17Z',color)+line('M1 1L32 44',sash,5)+'</g>';
     const chart=(values,x,y,dx,dy)=>line(values.map((v,i)=>(i?'L':'M')+(x+dx*i)+' '+(y+dy*v)).join(' '),blue,2.5)+values.map((v,i)=>dot(x+dx*i,y+dy*v,3,i+1===values.length?accent:white)).join('');
     let s='';
-    if(id==='relay-depth'){
+    if(id==='four-picks'){
+      s=line('M46 24H158M46 71H158','#507286',1)+[6,3,1,1].map((v,i)=>{
+        const y=13+v*9;
+        return line(`M${60+29*i} 78V${y}`,blue,4)+dot(60+29*i,y,6,v===1?accent:white);
+      }).join('');
+    }else if(id==='relay-depth'){
       // 交棒区段，只将第四棒着色。
       s=line('M65 60L84 39H143L161 18',blue,3)+line('M129 39H143L161 18',accent,4)+
         dot(65,60,4,white)+dot(84,39,4,white)+dot(106,39,4,white)+dot(129,39,4,white)+
@@ -201,7 +207,7 @@ window.createStoryArt=({esc,external,icon})=>{
   function cover(n){
     const d=data(n);
     if(!d)return '';
-    const p=getPhoto(d);
+    const p=articlePhoto(n);
     if(p)return `<img src="${url(p)}" alt="" loading="lazy"><small class="pic-label">${p.edition?esc(p.edition+'回·'+p.name):'资料实拍'}</small>`;
     const value=d.coverValue||d.value;
     return `<span class="news-art art-${d.graphic}" data-story="${n.id}">${motif(d,n.id)}<span><b class="${value.length>7?'dense':''}">${esc(value)}</b><em>${esc(d.coverLabel||d.label)}</em></span></span>`;
@@ -209,7 +215,23 @@ window.createStoryArt=({esc,external,icon})=>{
   function figure(p){
     return `<figure class="actual"><img src="${url(p)}" alt="${esc(caption(p))}"><figcaption>${esc(caption(p))}　${source(p)} · 按比例展示</figcaption></figure>`;
   }
+  function forecastTable(){
+    const cols=window.HAKONE_FORECASTS;
+    const ids=['aoyama','waseda','kokugakuin','chuo','soka','juntendo','komazawa','teikyo','nihon','daito','toyo'];
+    return `<figure class="news-table forecast-table">
+      <h2>四位作者的前十预测</h2>
+      <p>点作者姓名，按这一列排序。点校名查看队伍。</p>
+      <table><caption>综合名次预测 · 2027 年 1 月 1 日</caption>
+        <thead><tr><th scope="col">学校</th>${cols.map(c=>`<th scope="col"><button type="button" data-action="forecast-sort">${esc(c.writer)}<span aria-hidden="true">↕</span></button></th>`).join('')}</tr></thead>
+        <tbody>${ids.map(id=>`<tr><th scope="row"><a href="#team/${id}">${esc(window.HAKONE_TEAMS.find(t=>t.id===id).short)}</a></th>${cols.map(c=>{
+          const v=c.order.indexOf(id)+1;
+          return `<td data-place="${v}">${v||'—'}</td>`;
+        }).join('')}</tr>`).join('')}</tbody></table>
+        <figcaption>每列是一位作者的个人判断。横线表示该校未列入这位作者的前十。表中共有 11 所学校。</figcaption>
+      </figure>`;
+  }
   function panel(n){
+    if(n.id==='four-picks')return forecastTable();
     const d=data(n);
     if(!d?.rows)return '';
     const percent=d.graphic==='shoe';
@@ -223,9 +245,10 @@ window.createStoryArt=({esc,external,icon})=>{
   }
   function body(n){
     const d=data(n);
-    const p=d&&getPhoto(d);
+    const p=articlePhoto(n);
     const paragraphs=n.body.map((s,i)=>`<p>${esc(s)}</p>${i===0?panel(n):''}`).join('');
-    return `${p?figure(p):''}<div class="prose">${paragraphs}</div>`;
+    const lead=d?.pair?`<div class="alumni-duo">${figure(window.HAKONE_RETRO_PHOTOS[d.pair])}${figure(p)}</div>`:p?figure(p):'';
+    return `${lead}<div class="prose">${paragraphs}</div>`;
   }
-  return {body,cover,figure,source,coverPhoto:n=>getPhoto(data(n)||{})};
+  return {body,cover,figure,source,coverPhoto:articlePhoto};
 };

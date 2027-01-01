@@ -4,9 +4,9 @@ window.HAKONE_EDITION = {
   checked: '2027-01-01',
   phase: '赛前报道',
   entryNote: '名单来自 2026 年 12 月 29 日分区报名。赛前可用替补换人，两天合计最多 6 人，单日最多 4 人。',
-  featured: ['mountain-spread','relay-depth','kawauchi-six','after-the-leg','chuo-five','juntendo-eight','race-weather'],
+  featured: ['four-picks','kuroda-next-five','two-alumni','mountain-spread','relay-depth','kawauchi-six','race-weather'],
   picksTitle: '赛前必读',
-  picks: ['last-changes','two-minute','waseda-triple','race-weather','cheer-map'],
+  picks: ['last-changes','four-picks','two-minute','race-weather','cheer-map'],
   courseNews: [
     ['first-leg-rematch','same-second','nodai-kurimoto','track-baseball','daito-rookies','nssu-streak'],
     ['two-minute','aces-at-totsuka','toyo-two','nodai-maeda','kanagawa-pair'],

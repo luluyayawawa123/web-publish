@@ -256,9 +256,9 @@ window.createChronicle=({norm,esc,icon,external,more,archiveUI})=>{
       }).join('')}</tbody></table></figure>`;
   }
   function articleTop(d){
-    if(d.id==='kawauchi-splits')return compareDescent();
+    if(d.id==='kawauchi-splits')return picture(d.id)+compareDescent();
     if(d.id==='nitta-break')return `<figure class="escape-chart"><h2>追赶集团落后新田多少时间？</h2>${artwork()}<figcaption>各处差距取自沿途报道。虚线仅连结有记录的点，途中领先优势可能反复变化。</figcaption></figure>`;
-    return picture(d.id);
+    return picture(d.id)+(photos[d.id]?.companion?picture(photos[d.id].companion):'');
   }
   const links=(list,ed,leg)=>{
     const found=history(list).filter(d=>d.edition===ed&&(!leg||d.legs?.includes(leg)));

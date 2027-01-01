@@ -1,5 +1,5 @@
 /* 按原始网址关联中文资料。先生成站内页，再将外站原文列在文末。 */
-window.createLibrary = ({icon,intro,saveBtn,external,esc,more,notice,empty,norm,course,teams,runners,runnerLink,runnerId,news,season,archiveUI,rosterTable,inside,photoSource,sources,entryNote,teamDot,edition})=>{
+window.createLibrary = ({rosterMedia,icon,intro,saveBtn,external,esc,more,notice,empty,norm,course,teams,runners,runnerLink,runnerId,news,season,archiveUI,rosterTable,inside,photoSource,sources,entryNote,teamDot,edition})=>{
   const W=window, docs=new Map(), paths=new Map(), titles=new Map();
   const categories=['全部','规程公告','新闻访谈','队伍资料','影像导看','观赛交通','史料回顾','成绩数据','人物特写'];
   const home='https://www.hakone-ekiden.jp/';
@@ -303,6 +303,7 @@ window.createLibrary = ({icon,intro,saveBtn,external,esc,more,notice,empty,norm,
         <h1>${esc(d.title)}</h1>
         <div class="article-actions">${saveBtn('read/'+d.id+(d.id==='entry'&&teams.some(t=>t.id===school)?'/'+school:''),true)}<button data-action="share">${icon('link',17)}复制链接</button></div>
         ${d.summary?`<p class="memory-lead">${esc(d.summary)}</p>`:''}
+        ${rosterMedia?.article(d.id)||''}
         ${historical?memory.closeup(d.id):''}
         <div class="prose">${d.paragraphs.map((p,i)=>paragraph(d,p,i)+(historical&&i===(d.id==='nitta-break'?2:0)?memory.articleTop(d):'')).join('')}</div>
         ${d.id==='nitta-break'?memory.handover():''}
