@@ -197,6 +197,20 @@ window.createStoryArt=({esc,external,icon})=>{
       s=line('M91 10V85',white,3)+repeat(24,i=>rect(94+i%6*10,13+Math.floor(i/6)*10,10,10,(i+Math.floor(i/6))%2?white:ink,0));
     }else if(g==='timeline'){
       s=shape('M81 34h20l36-19v60l-36-19H81Z')+line('M93 56L101 78',accent,8)+line('M144 36l10-8M145 46h13M144 56l10 8',blue,2.5);
+    }else if(g==='totsuka-watch'){
+      const pts=window.HAKONE_ELEVATION[1].points,top=Math.max(...pts.map(p=>p[1]));
+      const course=pts.map(([x,y],i)=>(i?'L':'M')+(56+106*x/23.1).toFixed(2)+' '+(76-y/top*41).toFixed(2)).join('');
+      s=shape(course+'V94H56Z','#1f4959')+line(course,white,2.4)+line('M162 35V12',accent,2)+shape('M161 12H139L145 19L139 26H161Z',accent);
+    }else if(g==='ridge-time'){
+      s=line('M65 71L108 18L150 71H65Z',blue,3)+dot(128,51,21,white)+ring(128,51,17,ink,2)+line('M128 40V51L137 55',ink,3)+rect(123,24,10,5,accent,2);
+    }else if(g==='reserve-bib'){
+      s=line('M83 31Q115 4 146 31',blue,5)+rect(77,27,74,49,white,6)+rect(85,34,58,5,accent,2)+line('M90 49H119 M90 57H109 M90 65H115',ink,3)+dot(135,57,6,ink)+dot(135,57,3,accent);
+    }else if(g==='first-sash'){
+      s=shape('M77 25L95 17Q110 37 125 17L144 25L153 46L137 51L134 43V79H87V43L82 51L66 46Z',blue)+line('M89 24L133 69',white,9)+line('M90 24L133 68',accent,3)+line('M97 65H108 M102 60V70',ink,2);
+    }else if(g==='closing-gap'){
+      s=line('M70 78V13M70 78H160',blue,1.5)+[153,58,214].map((v,i)=>rect(80+26*i,78-v*.28,16,v*.28,i===2?accent:white,2)).join('');
+    }else if(g==='two-sides'){
+      s=line('M77 76 111 29Q119 15 127 28L155 74',white,4)+line('M86 46 104 21M96 21H104V30',accent,4)+line('M137 22 153 45M153 35V45H144',blue,4)+dot(119,24,6,accent);
     }else if(g==='math'){
       s=rect(93,9,53,75,white,4)+rect(101,17,37,15,ink,2)+repeat(9,i=>rect(101+(i%3)*13,39+Math.floor(i/3)*13,9,9,i===8?'#ca5543':'#477079',2));
     }else{
@@ -213,7 +227,7 @@ window.createStoryArt=({esc,external,icon})=>{
     return `<span class="news-art art-${d.graphic}" data-story="${n.id}">${motif(d,n.id)}<span><b class="${value.length>7?'dense':''}">${esc(value)}</b><em>${esc(d.coverLabel||d.label)}</em></span></span>`;
   }
   function figure(p){
-    return `<figure class="actual"><img src="${url(p)}" alt="${esc(caption(p))}"><figcaption>${esc(caption(p))}　${source(p)} · 按比例展示</figcaption></figure>`;
+    return `<figure class="actual"><img src="${url(p)}" alt="${esc(caption(p))}"><figcaption>${esc(caption(p))}　${source(p)} · 按比例展示${(p.evidence||[]).map(u=>'　'+external(u)).join('')}</figcaption></figure>`;
   }
   function forecastTable(){
     const cols=window.HAKONE_FORECASTS;

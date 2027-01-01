@@ -7,14 +7,16 @@
   const press=window.HAKONE_PRESS;
   const toKuroda=['article/kuroda-next-five','黒田朝日怎样把落后的 35 秒追了回来'];
   const toSecond=['article/two-alumni','一棒追过 24 人，为什么没拿区间第一？'];
-  press['https://www.rikujyokyogi.co.jp/archives/227211']={
+  const overall='https://gold.jaic.org/jaic/res2027/nyeki/pcsp/rel001.html';
+  press[overall]=press['https://www.rikujyokyogi.co.jp/archives/227211']={
     id:'ny-finish',title:'第一棒第 23，GMO 最后以 3 分 34 秒的优势卫冕',
     paragraphs:[
       '元旦在群马举行的实业团驿传全长 100 公里。GMO 的太田苍生第一棒临场上阵，交接时第 23，离第一名只有 23 秒。今江勇人追到第四，铃木塁人又把队伍带到第一。第四棒过后，GMO 被两队追过。',
       '第五棒黒田朝日用 46:13 重新拿回领跑位置。嶋津雄大紧接着跑出第六棒最快成绩，优势从 82 秒变成 108 秒。小野知大守住最后一棒。GMO 再次赢下元旦的比赛，是这项赛事第八支成功卫冕的队伍。',
-      '终点速报为 4:47:24。SUNBELX 在终点前争到第二，落后 3 分 34 秒。再过 5 秒，本田技研第三个跑完。'
+      'GMO 用 4:47:24 跑完七棒。阵中最后三人都拿到了区间第一，黒田朝日 46:13、嶋津雄大 27:20、小野知大 53:08。SUNBELX 在终点前争到第二，用时 4:50:58。本田技研 4:51:03 第三个跑完。'
     ],
-    note:'按日本时间 1 月 1 日下午《月刊陆上竞技》完赛报道整理，前三名差距参照《日刊体育》14:21 终点快报，时间以主办方正式成绩为准。',related:[toKuroda,toSecond]
+    labels:{[overall]:'大会计时 · 七区分棒与综合成绩','https://www.rikujyokyogi.co.jp/archives/227211':'月刊陆上竞技 · 卫冕赛报'},
+    note:'据 1 月 1 日日本时间 14:23 更新的大会综合成绩逐棒核对。第一名领先第二名 3 分 34 秒，第二名和第三名相差 5 秒。',related:[toKuroda,toSecond]
   };
   press[kuroda]={
     id:'ny-kuroda',title:'黒田朝日的逆风与顺风，高桥尚子在解说席喊他“风神”',
