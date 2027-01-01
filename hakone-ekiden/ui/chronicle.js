@@ -9,11 +9,23 @@ window.createChronicle=({norm,esc,icon,external,more,archiveUI})=>{
     94:[6,7,8],95:[6,7,8,9],96:[1,2,3,4],97:[10],98:[9,10],99:[5,6],100:[3],101:[4,5,6,8,10]};
   const options=(items,current)=>items.map(([key,label])=>`<option value="${key}" ${String(key)===String(current)?'selected':''}>${esc(label)}</option>`).join('');
   const photos=window.HAKONE_RETRO_PHOTOS||{};
+  function closeup(id){
+    const p=photos[id];
+    if(!p?.focus)return '';
+    return `<figure class="runner-scene" data-person="${esc(p.person)}">
+      <button type="button" data-action="scene-view" aria-label="查看起跑全景" style="--fx:${p.focus[0]}%;--fy:${p.focus[1]}%">
+        <img src="./assets/gallery/${p.file}" alt="${esc(p.caption)}" width="${p.size[0]}" height="${p.size[1]}" fetchpriority="high">
+        <span>查看起跑全景</span>
+      </button>
+      <figcaption><b>${esc(p.person)}　/　${esc(p.bib)}</b>${esc(p.caption)}
+        <small>${external({name:p.work+' · '+p.author,url:p.source})}　${external({name:p.label,url:p.license})}　局部放大，可看全景</small>
+      </figcaption></figure>`;
+  }
   const picture=id=>{
     const p=photos[id];
     if(!p)return '';
     return `<figure class="memory-photo"><img src="./assets/gallery/${p.file}" loading="lazy" alt="${esc(p.caption)}">
-      <figcaption>${esc(p.caption)}　${external({name:'摄影 · '+p.author,url:p.source})}　${external({name:p.label,url:p.license})}</figcaption></figure>`;
+      <figcaption>${esc(p.caption)}　${external({name:(p.work||'摄影')+' · '+p.author,url:p.source})}　${external({name:p.label,url:p.license})}</figcaption></figure>`;
   };
   const splitHeading=(doc)=>doc.edition?`第 ${doc.edition} 回${doc.legs?.length?' · '+doc.legs.map(legName).join('、'):''}${doc.topic?' · '+doc.topic:''}`:'专题史料';
   function register(docs,paths){
@@ -263,5 +275,5 @@ window.createChronicle=({norm,esc,icon,external,more,archiveUI})=>{
     return `<div class="memory-related"><div><b>${leg?legName(leg)+'故事':'这一届的故事'}</b>${more('读全部 '+picked.length+' 篇',route(ed,leg))}</div>
       ${picked.slice(0,3).map(d=>`<a href="#read/${d.id}">${esc(d.title)}${icon('right',15)}</a>`).join('')}</div>`;
   };
-  return {register,route,toolbar,index,feature,articleTop,links,moreFor,parseQuery,matches,picture,splitHeading,handover,related,pick};
+  return {register,route,toolbar,index,feature,articleTop,links,moreFor,parseQuery,matches,picture,closeup,splitHeading,handover,related,pick};
 };

@@ -303,6 +303,7 @@ window.createLibrary = ({icon,intro,saveBtn,external,esc,more,notice,empty,norm,
         <h1>${esc(d.title)}</h1>
         <div class="article-actions">${saveBtn('read/'+d.id+(d.id==='entry'&&teams.some(t=>t.id===school)?'/'+school:''),true)}<button data-action="share">${icon('link',17)}复制链接</button></div>
         ${d.summary?`<p class="memory-lead">${esc(d.summary)}</p>`:''}
+        ${historical?memory.closeup(d.id):''}
         <div class="prose">${d.paragraphs.map((p,i)=>paragraph(d,p,i)+(historical&&i===(d.id==='nitta-break'?2:0)?memory.articleTop(d):'')).join('')}</div>
         ${d.id==='nitta-break'?memory.handover():''}
         ${d.id==='nitta-break'?W.passageLink(99,1,icon):''}

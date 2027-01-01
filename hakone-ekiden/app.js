@@ -865,8 +865,8 @@
     return i<0?'':`<button class="outline" data-photo="${i}">上届五区实拍 ${icon('arrow',15)}</button>`;
   };
   const photographs=window.createPhotographs({more,intro,icon,esc,external});
-  function galleryPage(slug){
-    if(['99','field'].includes(slug))return photographs.page(slug);
+  function galleryPage(slug,focus){
+    if(['99','field'].includes(slug))return photographs.page(slug,focus);
     return `<div class="wrap">${intro('五区实拍','PHOTO STORY','2026 年 1 月 2 日，第 102 届箱根驿传 · 宫之下，富士屋酒店前。',more('本届五区','course/5'))}
       ${photographs.switcher('')}
       <figure class="flags"><img src="${shotURL(flags)}" alt="${flags.caption}"><figcaption>${flags.caption} · ${credit(flags)}</figcaption></figure>
@@ -947,7 +947,7 @@
     const runner=runners.find(r=>r.team===team&&r.index===validNum(num,16)-1);
     if(page==='news')state.newsCat=validNum(slug,cats.length-1);
     const views={home:homePage,news:newsPage,article:()=>story&&storyPage(story),teams:teamsPage,team:()=>team&&teamPage(team),runner:()=>runner&&runnerPage(runner),runners:runnersPage,compare:comparePage,
-      history:historyPage,library:()=>library.view(slug,num),read:()=>library.read(slug,num),archive:()=>archiveUI.view(slug,num),passage:()=>passage.view(slug,num),guide:()=>slug==='cheer'?cheerGuide.page(num):guidePage(),course:()=>coursePage(course[leg-1]),saved:savedPage,gallery:()=>galleryPage(slug),season:()=>seasonPage(slug,num),inside:()=>insidePage(slug),duel:()=>duelPage(slug,num)};
+      history:historyPage,library:()=>library.view(slug,num),read:()=>library.read(slug,num),archive:()=>archiveUI.view(slug,num),passage:()=>passage.view(slug,num),guide:()=>slug==='cheer'?cheerGuide.page(num):guidePage(),course:()=>coursePage(course[leg-1]),saved:savedPage,gallery:()=>galleryPage(slug,num),season:()=>seasonPage(slug,num),inside:()=>insidePage(slug),duel:()=>duelPage(slug,num)};
     const active=({article:'news',team:'teams',runner:'teams',runners:'teams',compare:'teams',season:'teams',gallery:'history',archive:'history',passage:'history',library:'library',read:'library',inside:'teams',duel:'teams'})[page]||page;
     const title=({article:story?.title,team:team?.name,runner:runner?.name,read:library.docs.get(slug)?.title,passage:'沿途计时 · 第 '+Number(slug||99)+' 回 '+Number((num||'1').split('-')[0])+' 区',library:library.title(slug),archive:slug==='find'?'历届选手检索':/^\d+$/.test(slug)?'第 '+slug+' 回'+(/^\d+$/.test(num)?' · '+num+' 区':'')+'成绩':'百届成绩库',compare:'队伍对比',season:'本季战绩',gallery:slug==='99'?'第 99 回首尾两棒':slug==='field'?'沿路看箱根':'五区实拍',course:`${leg} 区 · ${course[leg-1].title}`})[page]||pages[page];
     document.title=page==='home'?'箱根驿传 2027｜第103回赛事专题':(title||'内容未找到')+'｜箱根驿传 2027';
@@ -1120,6 +1120,13 @@
       return;
     }
     const d=target.dataset;
+      if(d.action==='scene-view'){
+        const wide=target.classList.toggle('scene-wide');
+        const label=wide?'看'+target.closest('figure').dataset.person+'特写':'查看起跑全景';
+        target.setAttribute('aria-label',label);
+        target.querySelector('span').textContent=label;
+        return;
+      }
     if(d.action==='leader-reset'){
       const field=$('#leader-school');
       field.value='';library.stats.filter(field);

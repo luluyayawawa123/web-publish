@@ -1,6 +1,22 @@
 // 采用共享资源页的预览尺寸，作者、授权和照片说明逐张列明。
 window.HAKONE_RETRO_PHOTOS = {
+  "nitta-break": {
+    "frame": "53080595927",
+    "work": "Hakone Ekiden 2023",
+    "file": "nitta-99.jpg",
+    "size": [3840,2560],
+    "person": "新田飒",
+    "bib": "21-1",
+    "focus": [61.6,35],
+    "caption": "2023 年 1 月 2 日早上 8 点，大手町。黄背心、白色接力带、21-1 号布，育英大学的新田飒还在第一排的人群里。约 500 米后，他才独自冲了出去。",
+    "author": "Dick Thomas Johnson",
+    "source": "https://commons.wikimedia.org/wiki/File:Hakone_Ekiden_2023_(53080595927).jpg",
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "label": "CC BY 2.0"
+  },
   "99-1": {
+    "frame": "53080595927",
+    "work": "Hakone Ekiden 2023 · 局部",
     "file": "tameike-99.jpg",
     "size": [500,962],
     "caption": "第 99 回一区开场，中央大学的溜池一太佩戴 6-1 号布。",
@@ -10,6 +26,8 @@ window.HAKONE_RETRO_PHOTOS = {
     "label": "CC BY 2.0"
   },
   "tomita-bridge": {
+    "frame": "53080595927",
+    "work": "Hakone Ekiden 2023 · 局部",
     "file": "tomita-99.jpg",
     "size": [500,843],
     "caption": "第 99 回一区，蓝色接力带是明治大学的富田峻平。画面右前方可见育英大学黄背心和关东学生联合队的白色接力带。",

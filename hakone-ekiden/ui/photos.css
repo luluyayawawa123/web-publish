@@ -1,3 +1,20 @@
+.one-frame{scroll-margin-top:calc(var(--bar) + 16px)}
+.one-frame h2{font-size:clamp(20px,2.2vw,30px)}
+.one-frame nav{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.one-frame nav a{font-size:14px;font-weight:600;padding:8px 14px;border-radius:20px;background:var(--muted);color:var(--ink)}
+.one-frame nav a[aria-current]{background:var(--ink);color:#fff}
+@media(max-width:470px){.one-frame nav a{padding:8px 10px;font-size:13px}}
+.runner-scene{margin:22px 0 28px}
+.runner-scene button{display:block;width:100%;padding:0;overflow:hidden;position:relative;aspect-ratio:16/9;background:var(--muted);border:0;border-radius:10px;cursor:zoom-out}
+.runner-scene img{width:210%;max-width:none;position:absolute;left:50%;top:50%;transform:translate(calc(-1 * var(--fx)),calc(-1 * var(--fy)))}
+.runner-scene button.scene-wide{aspect-ratio:3/2;cursor:zoom-in}
+.runner-scene .scene-wide img{width:100%;transform:translate(-50%,-50%)}
+.runner-scene button span{position:absolute;right:12px;bottom:12px;background:rgba(10,27,40,.88);border:1px solid #ffffff66;border-radius:20px;color:#fff;font-size:13px;padding:6px 14px}
+.runner-scene figcaption{margin:12px 0;line-height:1.8;font-size:14px;color:var(--dim)}
+.runner-scene figcaption b{color:var(--ink);padding-right:1em}
+.runner-scene small{display:block;font-size:12px;margin-top:4px}
+.runner-scene small a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:610px){.runner-scene button{aspect-ratio:6/5}.runner-scene img{width:310%}.runner-scene button span{right:8px;bottom:8px}}
 .photo-lanes{margin:0 0 28px;display:flex;align-items:stretch;gap:8px}
 .photo-lanes a{font-size:15px;font-weight:600;padding:11px 18px;border:1px solid var(--line);border-radius:7px;background:white;text-align:center}
 .photo-lanes a[aria-current],.photo-lanes a:hover{color:white;border-color:var(--ink);background:var(--ink)}
